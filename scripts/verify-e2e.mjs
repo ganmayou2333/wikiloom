@@ -13,7 +13,7 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import fs from 'node:fs'
 import path from 'node:path'
-import {policyEligibility, expectedMerge, judge} from './e2e-decision.mjs'
+import {policyEligibility, expectedMerge, judge, overallConclusion} from './e2e-decision.mjs'
 
 const exec = promisify(execFile)
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -42,6 +42,12 @@ async function ghJson(args) {
   return JSON.parse(stdout)
 }
 
+// gh 的 --jq 输出是裸文本，不做 JSON.parse。
+async function ghScalar(args) {
+  const {stdout} = await gh(args)
+  return stdout.trim()
+}
+
 async function ghJsonSafe(args) {
   try {
     return await ghJson(args)
@@ -54,14 +60,6 @@ function log(message) {
   process.stdout.write(`[${new Date().toISOString()}] ${message}\n`)
 }
 
-// 综合多次检查的结论：任一失败即失败；仍有未完成则视为未就绪。
-export function overallConclusion(checks) {
-  if (!checks.length) return "none"
-  const bad = checks.some(c => ['failure', 'timed_out', 'cancelled', 'action_required'].includes(c.conclusion))
-  if (bad) return 'failure'
-  if (checks.some(c => c.status !== 'completed')) return 'pending'
-  return 'success'
-}
 
 async function waitForChecks(repo, prNumber, deadline) {
   for (;;) {
@@ -95,15 +93,29 @@ async function verifyPages(repo, pagePath, marker) {
   const pages = await ghJsonSafe(["api", `repos/${repo}/pages`])
   if (!pages || !pages.html_url) return {checked: false, reason: '仓库未启用 GitHub Pages'}
   const siteBase = pages.html_url.replace(/\/$/, '')
+  const deployments = await ghJsonSafe(["api", `repos/${repo}/deployments?environment=github-pages&per_page=5`])
+  const latest = Array.isArray(deployments) && deployments.length ? deployments[0] : null
+  const result = {
+    checked: true,
+    site: siteBase,
+    latestDeployment: latest ? {id: latest.id, ref: latest.ref, created_at: latest.created_at} : null
+  }
+  // 只有落在站点内容目录里的文件才会在 Pages 上出现，其他位置只确认发布动作已发生。
+  const isSiteContent = pagePath.startsWith('content/') || pagePath.startsWith('wiki/')
+  if (!isSiteContent) return result
   const slug = pagePath.replace(/^content\//, '').replace(/\.md$/, '')
   const url = `${siteBase}/${slug}`
   try {
     const response = await fetch(url, {signal: AbortSignal.timeout(20000)})
     const html = await response.text()
-    return {checked: true, url, status: response.status, containsMarker: html.includes(marker)}
+    result.url = url
+    result.status = response.status
+    result.containsMarker = html.includes(marker)
   } catch (error) {
-    return {checked: true, url, reason: error.message}
+    result.url = url
+    result.reason = error.message
   }
+  return result
 }
 async function main() {
   const args = parseArgs(process.argv.slice(2))
@@ -160,11 +172,11 @@ async function main() {
   }
   record('读取配置', remoteConfig ? `审核模式 ${remoteMode}，可信名单 ${JSON.stringify((config.automation || {}).trustedAuthors || [])}` : '该仓库未使用模板的 wiki.config.json，按人工审核模式校验发布链路')
 
-  const login = await ghJson(['api', 'user', '--jq', '.login'])
+  const login = await ghScalar(['api', 'user', '--jq', '.login'])
   const author = args.author || login
   record('执行身份', `以 ${author} 提交验收 PR`)
 
-  const baseSha = await ghJson(['api', `repos/${repo}/git/ref/heads/${base}`, '--jq', '.object.sha'])
+  const baseSha = await ghScalar(['api', `repos/${repo}/git/ref/heads/${base}`, '--jq', '.object.sha'])
   await gh(['api', `repos/${repo}/git/refs`, '-X', 'POST', '-f', `ref=refs/heads/${branch}`, '-f', `sha=${baseSha}`])
   const body = `# 端到端验收 ${marker}\n\n本页由 scripts/verify-e2e.mjs 自动创建，用于验证检查、审核与发布链路。\n`
   await gh(['api', `repos/${repo}/contents/${pagePath}`, '-X', 'PUT',

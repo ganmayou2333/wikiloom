@@ -25,6 +25,14 @@
 - 附件路径规则此前在内容检查与自动合并策略之间不一致；现统一为 `content/public/` 及其任意子目录。
 - 依赖审计中的 4 条 KaTeX 原型污染告警已通过 `overrides` 消除，审计结果为 0。
 
+### 验收
+
+V0.1.0 在真实公共仓库 `ganmayou2333/hsr-knowledge-base` 上完成了实跑验收：人工审核路径、检查失败阻断合并、默认分支发布与 Pages 上线三段链路均通过，完整记录见 `docs/验收记录.md`。
+
+可信贡献者自动合并路径未能在真实仓库验证——正式站使用的是自建工作流，未安装本模板的 `auto-merge.yml`。该路径由 `tests/merge-decision.test.mjs` 的判定矩阵覆盖，完整脚本与用法见 `docs/acceptance.md`。
+
+验收过程暴露并修复了验收脚本的三个缺陷：`gh --jq` 输出被误当 JSON 解析、工作流 `startup_failure` 未计为失败、GitHub CLI 的大写枚举按小写比较导致检查完成后仍被判定为进行中。
+
 ### 已知限制
 
 - VitePress 1.6.4 声明依赖 Vite 5，本模板为规避已知开发服务器风险通过 `overrides` 使用 Vite 7。该组合超出声明范围，升级依赖时必须重新构建验证。

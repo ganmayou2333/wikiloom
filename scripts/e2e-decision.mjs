@@ -3,6 +3,19 @@ import {policyEligibility} from './merge-decision.mjs'
 
 export {policyEligibility}
 
+// 综合多次检查的结论：任一失败即失败；仍有未完成则视为未就绪。
+// startup_failure 表示工作流根本没启动，必须计为失败，否则会一直空等。
+// GitHub CLI 的 --json 输出使用大写枚举（COMPLETED / SUCCESS），比较前统一转小写。
+export function overallConclusion(checks) {
+  if (!checks.length) return 'none'
+  const conclusionOf = c => String(c.conclusion || '').toLowerCase()
+  const statusOf = c => String(c.status || '').toLowerCase()
+  const bad = checks.some(c => ['failure', 'timed_out', 'cancelled', 'action_required', 'startup_failure', 'stale'].includes(conclusionOf(c)))
+  if (bad) return 'failure'
+  if (checks.some(c => statusOf(c) !== 'completed')) return 'pending'
+  return 'success'
+}
+
 // 给出一条 PR 在给定审核模式与检查结论下应有的最终状态。
 export function expectedMerge({mode, eligible, checkConclusion}) {
   if (checkConclusion !== 'success') {
