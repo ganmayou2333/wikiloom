@@ -1,11 +1,7 @@
 // 端到端验收的判定逻辑。纯函数，不做任何 GitHub 调用，便于单元测试。
-import {canAutoMerge} from './policy.mjs'
+import {policyEligibility} from './merge-decision.mjs'
 
-// 依据配置、可信名单与实际变更文件，判断本次 PR 是否具备自动合并资格。
-export function policyEligibility(config, pr, files) {
-  const reason = canAutoMerge(config, pr, files)
-  return { eligible: reason === null, reason }
-}
+export {policyEligibility}
 
 // 给出一条 PR 在给定审核模式与检查结论下应有的最终状态。
 export function expectedMerge({mode, eligible, checkConclusion}) {

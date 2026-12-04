@@ -86,7 +86,8 @@ async function waitForMergeState(repo, prNumber, deadline, wantMerged) {
 }
 
 async function fetchRemoteConfig(repo, base) {
-  const res = await ghJson(["api", `repos/${repo}/contents/wiki.config.json?ref=${base}`])
+  const res = await ghJsonSafe(["api", `repos/${repo}/contents/wiki.config.json?ref=${base}`])
+  if (!res || !res.content) return null
   return JSON.parse(Buffer.from(res.content, 'base64').toString('utf8'))
 }
 
@@ -149,14 +150,15 @@ async function main() {
   record('读取仓库', `默认分支 ${base}，可见性 ${repoInfo.isPrivate ? '私有' : '公共'}`)
   if (repoInfo.isPrivate) record('提示', '私有仓库无法完整验证 Pages 与 fork 投稿')
 
-  const config = await fetchRemoteConfig(repo, base)
+  const remoteConfig = await fetchRemoteConfig(repo, base)
+  const config = remoteConfig || {automation: {mode: 'manual', trustedAuthors: [], allowedPaths: [], deniedPaths: []}}
   const remoteMode = (config.automation || {}).mode
-  if (remoteMode !== mode) {
+  if (remoteConfig && remoteMode !== mode) {
     record('终止', `仓库当前审核模式为 ${remoteMode}，与请求的 ${mode} 不一致。请先修改 wiki.config.json 并合并后再验收。`)
     report.verdict = 'inconclusive'
     return report
   }
-  record('读取配置', `审核模式 ${remoteMode}，可信名单 ${JSON.stringify((config.automation || {}).trustedAuthors || [])}`)
+  record('读取配置', remoteConfig ? `审核模式 ${remoteMode}，可信名单 ${JSON.stringify((config.automation || {}).trustedAuthors || [])}` : '该仓库未使用模板的 wiki.config.json，按人工审核模式校验发布链路')
 
   const login = await ghJson(['api', 'user', '--jq', '.login'])
   const author = args.author || login
@@ -188,6 +190,10 @@ async function main() {
   const expected = expectedMerge({mode, eligible, checkConclusion: conclusion})
   record('验收期望', expected.reason)
 
+  if (args.merge && !expected.merged) {
+    const result = await ghJsonSafe(['api', `repos/${repo}/pulls/${pr.number}/merge`, '-X', 'PUT', '-f', 'merge_method=squash'])
+    record('人工合并', result && result.merged ? '已按要求由维护者合并' : '合并未成功（可能有冲突或必需检查未满足）')
+  }
   const settleMs = expected.merged ? 0 : 90000
   const {merged} = await waitForMergeState(repo, pr.number, Date.now() + settleMs + 120000, expected.merged)
   const verdict = judge({expected, actualMerged: merged})

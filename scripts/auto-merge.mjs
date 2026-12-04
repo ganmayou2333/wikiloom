@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {canAutoMerge} from './policy.mjs'
+import {decideAutoMerge} from './merge-decision.mjs'
 import config from '../wiki.config.json' with {type:'json'}
 const gh = (...args) => JSON.parse(execFileSync('gh',args,{encoding:'utf8'}))
 const event = JSON.parse(process.env.EVENT_JSON)
@@ -16,8 +16,8 @@ const pr=gh('api',`repos/${repo}/pulls/${summary.number}`)
 if (pr.state !== 'open' || pr.head.sha !== run.head_sha || pr.base.ref !== process.env.DEFAULT_BRANCH) { console.log('PR 状态已变化，跳过。'); process.exit(0) }
 const files=gh('api','--paginate',`repos/${repo}/pulls/${pr.number}/files?per_page=100`,'--slurp').flat()
 if (files.length !== pr.changed_files || files.length >= 3000) { console.error('变更文件列表不完整，停止自动合并'); process.exit(1) }
-const reason=canAutoMerge(config,{author:pr.user.login},files)
-if (reason) {console.log(`PR #${pr.number}: ${reason}`); process.exit(0)}
+const decision=decideAutoMerge({config,checksConclusion:run.conclusion,eventType:run.event,author:pr.user.login,files})
+if (decision.action!=='merge') {console.log(`PR #${pr.number}: ${decision.reason}`); process.exit(0)}
 // Direct merge with a compare-and-swap SHA ensures the exact checked commit is merged.
 // Branch protection, including required checks and approvals, remains enforced.
 let result
