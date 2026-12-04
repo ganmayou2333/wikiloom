@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import MarkdownIt from 'markdown-it'
-const markdown = new MarkdownIt()
+import {countH1} from './markdown-utils.mjs'
 import settings from '../wiki.config.json' with {type:'json'}
 const errors = []
 const warnings = []
@@ -10,7 +9,9 @@ function walk(dir) { return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e =
 for (const file of walk('content')) {
   if (file.endsWith('.md')) {
     const text = fs.readFileSync(file,'utf8')
-    if (!markdown.parse(text, {}).some(token => token.type === 'heading_open' && token.tag === 'h1')) errors.push(`${file}: 请添加一个一级标题（# 标题）`)
+    const h1 = countH1(text)
+    if (h1 === 0) errors.push(`${file}: 请添加一个一级标题（# 标题）`)
+    if (h1 > 1) errors.push(`${file}: 只能有一个一级标题，当前有 ${h1} 个`)
     for (const match of text.matchAll(/!?\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)/g)) {
       const target = match[1].replace(/^<|>$/g,'')
       if (/^https?:\/\//i.test(target)) { external.add(target); continue }

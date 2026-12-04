@@ -3,9 +3,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import settings from '../../wiki.config.json' with { type: 'json' }
 import { siteHead } from './site.mjs'
+import { firstHeading } from '../../scripts/markdown-utils.mjs'
 
 const root = path.resolve('content')
-function title(file) { const s = fs.readFileSync(file, 'utf8'); return s.match(/^#\s+(.+)$/m)?.[1]?.trim() || path.basename(file, '.md') }
+function title(file) { return firstHeading(fs.readFileSync(file, 'utf8'), path.basename(file, '.md')) }
 function items(dir, rel = '') {
   return fs.readdirSync(dir, {withFileTypes:true}).filter(e => !e.name.startsWith('.') && !(rel === '' && e.name === 'public') && (e.isDirectory() || e.name.endsWith('.md'))).map(e => {
     const key = path.posix.join(rel, e.name.replace(/\.md$/, ''))

@@ -2,6 +2,8 @@
 
 基于 GitHub 仓库、Pull Request、Actions 和 Pages 的开源 Wiki 模板。贡献者使用 Markdown 投稿；提交经检查并合并后发布。
 
+当前版本：**V0.1.0**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 快速开始
 
 1. 使用本仓库的 **Use this template** 创建自己的 GitHub 仓库，修改 `wiki.config.json` 和 `content/` 中的示例内容。首页的 hero 文案单独在 `content/index.md` 中修改。
@@ -32,6 +34,8 @@
 }
 ```
 
+`allowedPaths` 与 `deniedPaths` 中以 `/` 结尾的条目表示目录，否则表示精确的文件路径；`allowedPaths` 为空时不会自动合并。
+
 自动合并使用仓库自带的 `GITHUB_TOKEN`，需要仓库允许 Actions 具有工作流请求的写权限。合并成功后，工作流显式触发 Deploy Wiki；如合并成功但触发失败，请在 Actions 中手动运行 Deploy Wiki。自动合并只处理可信作者、允许路径下的新增或修改；配置、工作流、构建文件、CODEOWNERS、删除和重命名始终需要人工处理。仓库规则要求人工审批时，自动合并也不会绕过它。
 
 自动合并任务仅在 PR 检查成功后运行；若 GitHub 未在工作流事件中提供可唯一验证的 PR 关联（某些 fork PR 可能如此），则安全跳过并需人工处理。检查先完成而其他必需条件稍后满足时，请重新运行检查或手动合并。任务使用默认分支中的策略重新判断，并尝试仅合并检查过的提交。如果检查失败、Actions 权限不足、分支保护未满足、存在冲突或提交已变化，PR 保持开放，查看 Actions 中 `Auto merge trusted contributions` 的日志。此实现使用带提交 SHA 条件的直接合并，而不预先开启原生 auto-merge，以避免后续变更绕过策略复核。
@@ -48,7 +52,13 @@ GitHub Pages 是默认发布源。若要同步部署到 Cloudflare Workers Stati
 
 ## 本地开发
 
-需要 Node.js 24（`package.json` 已用 `engines` 声明）。当前 VitePress 版本声明依赖 Vite 5，本模板为降低已知开发服务器风险，通过 npm overrides 使用 Vite 7；已验证本项目构建，但该组合超出 VitePress 声明的依赖范围，升级时须重新测试。npm overrides 同时把 KaTeX 固定在已修复原型污染漏洞的 0.19.x，以消除 markdownlint 传递依赖带来的审计告警。运行 `npm ci`，然后使用 `npm run dev`；`npm run check` 执行内容检查、Markdown 检查和构建，`npm test` 运行策略测试。
+需要 Node.js 24（`package.json` 已用 `engines` 声明）。当前 VitePress 版本声明依赖 Vite 5，本模板为降低已知开发服务器风险，通过 npm overrides 使用 Vite 7；已验证本项目构建，但该组合超出 VitePress 声明的依赖范围，升级时须重新测试。npm overrides 同时把 KaTeX 固定在已修复原型污染漏洞的 0.19.x，以消除 markdownlint 传递依赖带来的审计告警。运行 `npm ci`，然后使用 `npm run dev`；`npm run check` 执行内容检查、Markdown 检查和构建，`npm test` 运行策略与验收判定测试，`npm run verify:e2e` 在真实仓库上执行端到端验收。
+
+## 相关文档
+
+- [CHANGELOG.md](CHANGELOG.md)：版本更新记录。
+- [docs/故障排查](docs/troubleshooting.md)：检查失败、自动合并未生效、Pages 未更新等常见问题。
+- [docs/验收清单](docs/acceptance.md)：在真实仓库上走通人工审核与自动合并两条路径的步骤与记录方式。
 
 ## 升级与授权
 

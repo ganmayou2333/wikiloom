@@ -1,12 +1,22 @@
-// 站点级设置的单一事实源：主题色与署名在构建、主题和测试中共用同一份解析结果。
+// 站点级设置的单一事实源：版本、主题色与署名在构建、主题和测试中共用同一份解析结果。
 import settings from '../../wiki.config.json' with { type: 'json' }
+import { version, versionLabel } from './version.mjs'
+
+export { version, versionLabel }
+
+export const generator = `github-wiki-template ${versionLabel}`
 
 export const accentColor = settings.accentColor || '#236b61'
 
-export const siteHead = [['meta', { name: 'theme-color', content: accentColor }]]
+export const siteHead = [
+  ['meta', { name: 'theme-color', content: accentColor }],
+  ['meta', { name: 'application-name', content: generator }]
+]
 
+// 署名默认附带框架版本号；站点所有者只需配置 footer 文案与开关。
 export function resolveCredit(config) {
-  return config && config.showCredit && config.footer ? config.footer : null
+  if (!config || !config.showCredit || !config.footer) return null
+  return `${config.footer} · ${versionLabel}`
 }
 
 export const credit = resolveCredit(settings)

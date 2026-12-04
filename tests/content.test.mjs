@@ -29,6 +29,10 @@ test('附件放在 content/public 及其任意子目录都允许',()=>{
  const ok=check({'sample.md':'# 标题\n','public/a.pdf':'%PDF-1.4','public/assets/b.png':'png'})
  assert.equal(ok.status,0,ok.stderr)
 })
+test('出现两个一级标题时必须阻止构建',()=>{
+ const result=check({'sample.md':'# 标题\n\n内容\n\n# 另一个标题\n'})
+ assert.notEqual(result.status,0); assert.match(result.stderr,/只能有一个一级标题/)
+})
 test('附件放在 content/public 之外必须阻止构建',()=>{
  const result=check({'sample.md':'# 标题\n','assets/a.pdf':'%PDF-1.4'})
  assert.notEqual(result.status,0); assert.match(result.stderr,/附件请放入 content\/public\//)
