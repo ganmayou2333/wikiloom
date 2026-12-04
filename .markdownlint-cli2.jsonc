@@ -1,0 +1,3 @@
+{
+  "config": {"default": false, "MD001": true, "MD003": {"style": "atx"}, "MD018": true, "MD022": true, "MD031": true, "MD032": true, "MD040": true, "MD041": false, "MD047": true}
+}

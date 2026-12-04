@@ -1,0 +1,32 @@
+import { defineConfig } from 'vitepress'
+import fs from 'node:fs'
+import path from 'node:path'
+import settings from '../../wiki.config.json' with { type: 'json' }
+import { siteHead } from './site.mjs'
+
+const root = path.resolve('content')
+function title(file) { const s = fs.readFileSync(file, 'utf8'); return s.match(/^#\s+(.+)$/m)?.[1]?.trim() || path.basename(file, '.md') }
+function items(dir, rel = '') {
+  return fs.readdirSync(dir, {withFileTypes:true}).filter(e => !e.name.startsWith('.') && !(rel === '' && e.name === 'public') && (e.isDirectory() || e.name.endsWith('.md'))).map(e => {
+    const key = path.posix.join(rel, e.name.replace(/\.md$/, ''))
+    const config = settings.navigation[key] || {}
+    if (e.isDirectory()) return {text: config.title || e.name, collapsed: false, items: items(path.join(dir,e.name),key), order: config.order ?? 1000}
+    const text = config.title || title(path.join(dir,e.name))
+    return {text, link: '/' + key.replace(/(^|\/)index$/, '$1'), order: config.order ?? 1000}
+  }).sort((a,b) => a.order - b.order || a.text.localeCompare(b.text, 'zh-CN'))
+}
+const repo = process.env.GITHUB_REPOSITORY || ''
+const base = process.env.WIKI_BASE || '/'
+export default defineConfig({
+  title: settings.title, description: settings.description, lang: settings.lang || 'zh-CN', base, ignoreDeadLinks: false,
+  head: siteHead,
+  themeConfig: {
+    logo: settings.logo || undefined,
+    nav: settings.nav,
+    sidebar: items(root), outline: {level:[2,3], label:'本页目录'},
+    search: {provider:'local', options:{locales:{root:{translations:{button:{buttonText:'搜索知识库',buttonAriaLabel:'搜索'},modal:{noResultsText:'没有找到相关内容',resetButtonTitle:'清除',footer:{selectText:'选择',navigateText:'切换',closeText:'关闭'}}}}}}},
+    editLink: repo ? {pattern:`https://github.com/${repo}/edit/${process.env.WIKI_BRANCH || 'main'}/content/:path`,text:'在 GitHub 上编辑此页'} : undefined,
+    lastUpdated: {text:'最近更新'},
+    docFooter:{prev:'上一篇',next:'下一篇'}, returnToTopLabel:'返回顶部', sidebarMenuLabel:'目录', darkModeSwitchLabel:'深色模式'
+  }
+})

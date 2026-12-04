@@ -1,0 +1,50 @@
+{
+  "title": "星图 Wiki",
+  "description": "把分散的知识，整理成值得分享的路径。",
+  "siteUrl": "",
+  "logo": "",
+  "accentColor": "#236b61",
+  "footer": "Powered by GitHub Wiki Template",
+  "showCredit": true,
+  "navigation": {
+    "guide": {
+      "title": "开始探索",
+      "order": 1
+    },
+    "guide/first-page": {
+      "title": "创建第一篇页面",
+      "order": 1
+    }
+  },
+  "attachments": {
+    "allowedExtensions": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".webp",
+      ".svg",
+      ".pdf"
+    ],
+    "maxBytes": 5242880
+  },
+  "automation": {
+    "mode": "manual",
+    "trustedAuthors": [],
+    "allowedPaths": [
+      "content/"
+    ],
+    "deniedPaths": []
+  },
+  "lang": "zh-CN",
+  "nav": [
+    {
+      "text": "首页",
+      "link": "/"
+    },
+    {
+      "text": "投稿指南",
+      "link": "/guide/contributing"
+    }
+  ]
+}
