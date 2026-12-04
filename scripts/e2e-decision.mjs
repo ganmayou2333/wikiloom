@@ -16,6 +16,19 @@ export function overallConclusion(checks) {
   return 'success'
 }
 
+// 描述发布校验结果。验收文件只有落在站点内容目录里才会出现在 Pages 上，
+// 其余情况只确认发布动作确实发生过，不能拿标记去比对线上页面。
+export function describePages(pages) {
+  if (!pages || !pages.checked) {
+    return `跳过发布验证：${pages && pages.reason ? pages.reason : '未启用 GitHub Pages'}`
+  }
+  if (pages.mode === 'site-content') {
+    return `Pages 页面包含验收标记：${pages.containsMarker ? '是' : '否'}（${pages.url || pages.reason || '未知地址'}）`
+  }
+  const deployment = pages.latestDeployment ? pages.latestDeployment.id : '未知'
+  return `验收文件不在站点内容目录，已确认发布动作发生：Pages 部署 ${deployment}（${pages.site}）`
+}
+
 // 给出一条 PR 在给定审核模式与检查结论下应有的最终状态。
 export function expectedMerge({mode, eligible, checkConclusion}) {
   if (checkConclusion !== 'success') {

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {policyEligibility, expectedMerge, judge, overallConclusion} from '../scripts/e2e-decision.mjs'
+import {policyEligibility, expectedMerge, judge, overallConclusion, describePages} from '../scripts/e2e-decision.mjs'
 
 const autoConf = {automation: {mode: 'auto', trustedAuthors: ['alice'], allowedPaths: ['content/'], deniedPaths: []}}
 const doc = {filename: 'content/guide/e2e.md', status: 'added'}
@@ -48,6 +48,16 @@ test('工作流启动失败必须计为失败，不能一直等待', () => {
   assert.equal(overallConclusion([{name: 'Build', status: 'completed', conclusion: 'success'}]), 'success')
   assert.equal(overallConclusion([{name: 'Build', status: 'in_progress', conclusion: null}]), 'pending')
   assert.equal(overallConclusion([]), 'none')
+})
+
+test('发布校验的描述区分站点内容与非站点内容', () => {
+  const site = describePages({checked: true, mode: 'site-content', url: 'https://example.github.io/repo/page', containsMarker: true})
+  assert.match(site, /包含验收标记：是/)
+  const deploy = describePages({checked: true, mode: 'deployment-only', site: 'https://example.github.io/repo', latestDeployment: {id: 123}})
+  assert.match(deploy, /不在站点内容目录/)
+  assert.match(deploy, /123/)
+  assert.doesNotMatch(deploy, /包含验收标记/)
+  assert.match(describePages({checked: false, reason: '尚未合并'}), /跳过发布验证/)
 })
 
 test('GitHub CLI 的大写枚举必须被正确识别', () => {

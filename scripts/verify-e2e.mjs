@@ -13,7 +13,7 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import fs from 'node:fs'
 import path from 'node:path'
-import {policyEligibility, expectedMerge, judge, overallConclusion} from './e2e-decision.mjs'
+import {policyEligibility, expectedMerge, judge, overallConclusion, describePages} from './e2e-decision.mjs'
 
 const exec = promisify(execFile)
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -83,8 +83,8 @@ async function waitForMergeState(repo, prNumber, deadline, wantMerged) {
   }
 }
 
-async function fetchRemoteConfig(repo, base) {
-  const res = await ghJsonSafe(["api", `repos/${repo}/contents/wiki.config.json?ref=${base}`])
+async function fetchRemoteConfig(repo, base, configPath) {
+  const res = await ghJsonSafe(["api", `repos/${repo}/contents/${configPath}?ref=${base}`])
   if (!res || !res.content) return null
   return JSON.parse(Buffer.from(res.content, 'base64').toString('utf8'))
 }
@@ -93,15 +93,16 @@ async function verifyPages(repo, pagePath, marker) {
   const pages = await ghJsonSafe(["api", `repos/${repo}/pages`])
   if (!pages || !pages.html_url) return {checked: false, reason: '仓库未启用 GitHub Pages'}
   const siteBase = pages.html_url.replace(/\/$/, '')
+  // 只有落在站点内容目录里的文件才会在 Pages 上出现，其他位置只确认发布动作已发生。
+  const isSiteContent = pagePath.startsWith('content/') || pagePath.startsWith('wiki/')
   const deployments = await ghJsonSafe(["api", `repos/${repo}/deployments?environment=github-pages&per_page=5`])
   const latest = Array.isArray(deployments) && deployments.length ? deployments[0] : null
   const result = {
     checked: true,
     site: siteBase,
+    mode: isSiteContent ? 'site-content' : 'deployment-only',
     latestDeployment: latest ? {id: latest.id, ref: latest.ref, created_at: latest.created_at} : null
   }
-  // 只有落在站点内容目录里的文件才会在 Pages 上出现，其他位置只确认发布动作已发生。
-  const isSiteContent = pagePath.startsWith('content/') || pagePath.startsWith('wiki/')
   if (!isSiteContent) return result
   const slug = pagePath.replace(/^content\//, '').replace(/\.md$/, '')
   const url = `${siteBase}/${slug}`
@@ -162,7 +163,8 @@ async function main() {
   record('读取仓库', `默认分支 ${base}，可见性 ${repoInfo.isPrivate ? '私有' : '公共'}`)
   if (repoInfo.isPrivate) record('提示', '私有仓库无法完整验证 Pages 与 fork 投稿')
 
-  const remoteConfig = await fetchRemoteConfig(repo, base)
+  const configPath = args.config || 'wiki.config.json'
+  const remoteConfig = await fetchRemoteConfig(repo, base, configPath)
   const config = remoteConfig || {automation: {mode: 'manual', trustedAuthors: [], allowedPaths: [], deniedPaths: []}}
   const remoteMode = (config.automation || {}).mode
   if (remoteConfig && remoteMode !== mode) {
@@ -170,7 +172,7 @@ async function main() {
     report.verdict = 'inconclusive'
     return report
   }
-  record('读取配置', remoteConfig ? `审核模式 ${remoteMode}，可信名单 ${JSON.stringify((config.automation || {}).trustedAuthors || [])}` : '该仓库未使用模板的 wiki.config.json，按人工审核模式校验发布链路')
+  record('读取配置', remoteConfig ? `配置 ${configPath}，审核模式 ${remoteMode}，可信名单 ${JSON.stringify((config.automation || {}).trustedAuthors || [])}` : `未找到 ${configPath}，按人工审核模式校验发布链路`)
 
   const login = await ghScalar(['api', 'user', '--jq', '.login'])
   const author = args.author || login
@@ -213,7 +215,7 @@ async function main() {
 
   let pages = {checked: false, reason: '尚未合并，跳过发布验证'}
   if (merged) pages = await verifyPages(repo, pagePath, marker)
-  if (pages.checked) record('发布验证', `Pages 页面包含验收标记：${pages.containsMarker ? '是' : '否'}（${pages.url || pages.reason}）`)
+  if (pages.checked) record('发布验证', describePages(pages))
 
   if (!args.keep) {
     await ghJsonSafe(['api', `repos/${repo}/pulls/${pr.number}`, '-X', 'PATCH', '-f', 'state=closed'])
