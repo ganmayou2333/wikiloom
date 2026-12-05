@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
 
-const COPY_DIRS = ['content', 'scripts', 'docs', '.github']
+const COPY_DIRS = ['content', 'scripts', 'tests', 'docs', '.github']
 const COPY_FILES = ['wiki.config.json', '.markdownlint-cli2.jsonc', 'wrangler.jsonc', 'LICENSE', 'LICENSE-CONTENT', 'CHANGELOG.md']
 const SKIP = new Set(['node_modules', '.git', '.e2e', 'cache', 'dist', 'pages'])
 
