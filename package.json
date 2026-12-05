@@ -1,6 +1,6 @@
 {
   "name": "wikiloom",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -25,6 +25,14 @@
     "katex": "^0.19.1"
   },
   "description": "织识（Wikiloom）—— 把 Markdown 仓库变成带审稿流的 GitHub Pages Wiki：内容检查、审核模式、自动合并与发布一体",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ganmayou2333/wikiloom.git"
+  },
+  "homepage": "https://github.com/ganmayou2333/wikiloom#readme",
+  "bugs": {
+    "url": "https://github.com/ganmayou2333/wikiloom/issues"
+  },
   "keywords": [
     "wiki",
     "github-pages",

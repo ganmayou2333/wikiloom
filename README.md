@@ -9,7 +9,9 @@ npx wikiloom my-wiki
 cd my-wiki && npm install && npm run dev
 ```
 
-当前版本：**V0.1.0**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**V0.1.1**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+源码仓库：<https://github.com/ganmayou2333/wikiloom>
 
 ## 快速开始
 
