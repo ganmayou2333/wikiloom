@@ -14,6 +14,10 @@
     "guide/first-page": {
       "title": "创建第一篇页面",
       "order": 1
+    },
+    "guide/demo": {
+      "title": "示例页面",
+      "order": 2
     }
   },
   "attachments": {
@@ -45,6 +49,10 @@
     {
       "text": "投稿指南",
       "link": "/guide/contributing"
+    },
+    {
+      "text": "示例页面",
+      "link": "/guide/demo"
     }
   ]
 }

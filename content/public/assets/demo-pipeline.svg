@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180" role="img" aria-label="检查流水线示意">
+  <rect width="640" height="180" fill="#F4F6F8"/>
+  <g font-family="Helvetica,Arial,sans-serif" font-size="15" text-anchor="middle">
+    <rect x="16" y="56" width="132" height="66" fill="#FFFFFF" stroke="#C9D1DC" stroke-width="1"/>
+    <text x="82" y="94" fill="#0E1319">提交 PR</text>
+    <rect x="188" y="56" width="132" height="66" fill="#FFFFFF" stroke="#C9D1DC" stroke-width="1"/>
+    <text x="254" y="94" fill="#0E1319">检查</text>
+    <rect x="360" y="56" width="132" height="66" fill="#FFFFFF" stroke="#C9D1DC" stroke-width="1"/>
+    <text x="426" y="94" fill="#0E1319">审核</text>
+    <rect x="532" y="56" width="92" height="66" fill="#FFFFFF" stroke="#0A6E8C" stroke-width="2"/>
+    <text x="578" y="94" fill="#0A6E8C">发布</text>
+  </g>
+  <g stroke="#8A94A3" stroke-width="1">
+    <path d="M148 89 H188" fill="none"/>
+    <path d="M320 89 H360" fill="none"/>
+    <path d="M492 89 H532" fill="none"/>
+  </g>
+  <g stroke="#8A94A3" stroke-width="1" fill="none">
+    <path d="M182 83 L188 89 L182 95" fill="none"/>
+    <path d="M354 83 L360 89 L354 95" fill="none"/>
+    <path d="M526 83 L532 89 L526 95" fill="none"/>
+  </g>
+  <text x="320" y="34" font-family="Helvetica,Arial,sans-serif" font-size="13" text-anchor="middle" fill="#55606F">从 Markdown 到线上站点</text>
+</svg>
