@@ -22,6 +22,7 @@ function scaffold(name) {
 
 test('生成的站点包含设计系统基线与站点实例', () => {
   const site = scaffold('demo-site');
+  const pkg = JSON.parse(readFileSync(path.join(site, 'package.json'), 'utf8'));
   try {
     const baseline = path.join(site, 'design-system', 'wikiforge', 'MASTER.md');
     const instance = path.join(site, 'docs', 'design-system', 'MASTER.md');
@@ -32,6 +33,8 @@ test('生成的站点包含设计系统基线与站点实例', () => {
     assert.ok(text.includes('令牌覆盖'), '实例应留出令牌覆盖表');
     assert.ok(text.includes('冻结面'), '实例应留出冻结面清单');
     assert.ok(!text.includes('{{SITE_NAME}}'), '占位符应被替换');
+    assert.ok(!text.includes('{{SITE_VERSION}}'), '版本占位符应被替换');
+    assert.ok(text.includes(pkg.version), '实例应写入当前版本号');
   } finally {
     rmSync(path.dirname(site), { recursive: true, force: true });
   }

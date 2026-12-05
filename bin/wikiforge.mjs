@@ -102,7 +102,9 @@ const instancePath = path.join(target, 'docs', 'design-system', 'MASTER.md')
 const instanceStub = path.join(pkgRoot, 'bin', 'site-instance.stub.md')
 if (fs.existsSync(instanceStub)) {
   fs.mkdirSync(path.dirname(instancePath), { recursive: true })
-  fs.writeFileSync(instancePath, fs.readFileSync(instanceStub, 'utf8').replace(/\{\{SITE_NAME\}\}/g, name), 'utf8')
+  fs.writeFileSync(instancePath, fs.readFileSync(instanceStub, 'utf8')
+    .replace(/\{\{SITE_NAME\}\}/g, name)
+    .replace(/\{\{SITE_VERSION\}\}/g, pkg.version), 'utf8')
 }
 
 fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(sitePackage(name), null, 2) + '\n', 'utf8')
