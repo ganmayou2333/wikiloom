@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// wikiforge —— 从本包生成一个新的 Wiki 仓库骨架。
+// wikiloom（织识）—— 从本包生成一个新的 Wiki 仓库骨架。
 //
-// 用法：npx wikiforge <站点名> [目标目录]
+// 用法：npx wikiloom <站点名> [目标目录]
 //   站点名同时作为 npm 包名（须为合法的小写短横线名）与站点标题。
 import fs from 'node:fs'
 import path from 'node:path'
@@ -15,13 +15,13 @@ const COPY_FILES = ['wiki.config.json', '.markdownlint-cli2.jsonc', 'wrangler.js
 const SKIP = new Set(['node_modules', '.git', '.e2e', 'cache', 'dist', 'pages'])
 
 function fail(message) {
-  console.error(`wikiforge: ${message}`)
+  console.error(`wikiloom: ${message}`)
   process.exit(2)
 }
 
 function usage() {
-  console.log('用法：npx wikiforge <站点名> [目标目录]')
-  console.log('示例：npx wikiforge my-wiki ./my-wiki')
+  console.log('用法：npx wikiloom <站点名> [目标目录]')
+  console.log('示例：npx wikiloom my-wiki ./my-wiki')
 }
 
 function copyDir(from, to) {
@@ -42,7 +42,7 @@ function sitePackage(name) {
     private: true,
     type: 'module',
     license: pkg.license,
-    description: '由 wikiforge 生成的 Wiki 站点',
+    description: '由织识（wikiloom）生成的 Wiki 站点',
     engines: pkg.engines,
     scripts: {
       dev: 'vitepress dev content',
@@ -92,7 +92,7 @@ const configPath = path.join(target, 'wiki.config.json')
 if (fs.existsSync(configPath)) {
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
   config.title = name
-  config.description = `由 wikiforge 生成的 ${name}`
+  config.description = `由织识（wikiloom）生成的 ${name}`
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8')
 }
 
@@ -111,7 +111,7 @@ fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(sitePackage(n
 fs.writeFileSync(path.join(target, '.gitignore'), SITE_GITIGNORE, 'utf8')
 fs.writeFileSync(
   path.join(target, 'README.md'),
-  `# ${name}\n\n由 [wikiforge](https://www.npmjs.com/package/wikiforge) v${pkg.version} 生成。\n\n## 本地开发\n\n\`\`\`sh\nnpm install\nnpm run dev\n\`\`\`\n\n## 部署\n\n1. 在仓库 Settings → Pages → Build and deployment → Source 选择 GitHub Actions。
+  `# ${name}\n\n由 [织识（wikiloom）](https://www.npmjs.com/package/wikiloom) v${pkg.version} 生成。\n\n## 本地开发\n\n\`\`\`sh\nnpm install\nnpm run dev\n\`\`\`\n\n## 部署\n\n1. 在仓库 Settings → Pages → Build and deployment → Source 选择 GitHub Actions。
 2. 提交到默认分支，Actions 会自动构建并发布。
 3. 在 wiki.config.json 里配置站点名称、简介与审核模式。\n`,
   'utf8'

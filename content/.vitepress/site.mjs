@@ -4,7 +4,7 @@ import { version, versionLabel } from './version.mjs'
 
 export { version, versionLabel }
 
-export const generator = `github-wiki-template ${versionLabel}`
+export const generator = `wikiloom ${versionLabel}`
 
 export const accentColor = settings.accentColor || '#236b61'
 

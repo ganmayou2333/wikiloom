@@ -1,5 +1,5 @@
 {
-  "name": "wikiforge",
+  "name": "wikiloom",
   "version": "0.1.0",
   "type": "module",
   "license": "Apache-2.0",
@@ -24,7 +24,7 @@
     "vite": "7.3.8",
     "katex": "^0.19.1"
   },
-  "description": "把 Markdown 仓库变成带审稿流的 GitHub Pages Wiki：内容检查、审核模式、自动合并与发布一体",
+  "description": "织识（Wikiloom）—— 把 Markdown 仓库变成带审稿流的 GitHub Pages Wiki：内容检查、审核模式、自动合并与发布一体",
   "keywords": [
     "wiki",
     "github-pages",
@@ -33,12 +33,12 @@
     "markdown",
     "review",
     "auto-merge",
-    "wiki-template",
+    "wikiloom",
     "知识库",
     "文档"
   ],
   "bin": {
-    "wikiforge": "bin/wikiforge.mjs"
+    "wikiloom": "bin/wikiloom.mjs"
   },
   "files": [
     "bin",

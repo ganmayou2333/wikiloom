@@ -1,4 +1,4 @@
-// 脚手架回归测试：npx wikiforge 生成的站点骨架必须包含站点必需的真相源文件。
+// 脚手架回归测试：npx wikiloom 生成的站点骨架必须包含站点必需的真相源文件。
 //
 // 运行：node --test tests/scaffold.test.mjs
 import test from 'node:test';
@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function scaffold(name) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'wikiforge-test-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'wikiloom-test-'));
   const target = path.join(dir, 'site');
-  execFileSync(process.execPath, [path.join(ROOT, 'bin', 'wikiforge.mjs'), name, target], {
+  execFileSync(process.execPath, [path.join(ROOT, 'bin', 'wikiloom.mjs'), name, target], {
     cwd: ROOT, stdio: 'pipe'
   });
   return target;
@@ -24,7 +24,7 @@ test('生成的站点包含设计系统基线与站点实例', () => {
   const site = scaffold('demo-site');
   const pkg = JSON.parse(readFileSync(path.join(site, 'package.json'), 'utf8'));
   try {
-    const baseline = path.join(site, 'design-system', 'wikiforge', 'MASTER.md');
+    const baseline = path.join(site, 'design-system', 'wikiloom', 'MASTER.md');
     const instance = path.join(site, 'docs', 'design-system', 'MASTER.md');
     assert.ok(existsSync(baseline), '基线文件应随站点生成');
     assert.ok(existsSync(instance), '站点实例文件应随站点生成');

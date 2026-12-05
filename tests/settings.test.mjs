@@ -12,7 +12,7 @@ test('theme-color 元标签跟随 accentColor 配置，而不是写死的颜色'
 
 test('application-name 元标签对外声明框架与版本号', () => {
   assert.equal(versionLabel, `v${pkg.version}`)
-  assert.equal(generator, `github-wiki-template v${pkg.version}`)
+  assert.equal(generator, `wikiloom v${pkg.version}`)
   assert.deepEqual(siteHead[1], ['meta', { name: 'application-name', content: generator }])
 })
 
