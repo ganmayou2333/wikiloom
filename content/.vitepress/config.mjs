@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import settings from '../../wiki.config.json' with { type: 'json' }
 import { siteHead } from './site.mjs'
+import { applyMarkdownPlugins } from './markdown.mjs'
 import { firstHeading } from '../../scripts/markdown-utils.mjs'
 
 const root = path.resolve('content')
@@ -21,6 +22,7 @@ const base = process.env.WIKI_BASE || '/'
 export default defineConfig({
   title: settings.title, description: settings.description, lang: settings.lang || 'zh-CN', base, ignoreDeadLinks: false,
   head: siteHead,
+  markdown: { config: applyMarkdownPlugins },
   themeConfig: {
     logo: settings.logo || undefined,
     nav: settings.nav,

@@ -13,7 +13,7 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import fs from 'node:fs'
 import path from 'node:path'
-import {policyEligibility, expectedMerge, judge, overallConclusion, describePages} from './e2e-decision.mjs'
+import {policyEligibility, expectedMerge, judge, overallConclusion, describePages, evaluatePublishTargets} from './e2e-decision.mjs'
 
 const exec = promisify(execFile)
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -32,14 +32,28 @@ function parseArgs(argv) {
   return out
 }
 
-async function gh(args) {
-  const {stdout, stderr} = await exec("gh", args, {maxBuffer: 64 * 1024 * 1024})
-  return {stdout, stderr}
+// 验收要连续跑十几分钟，GitHub 接口偶发 TLS 超时不该让整轮验收作废。
+const TRANSIENT = /TLS handshake timeout|ECONNRESET|ETIMEDOUT|EPIPE|socket hang up|timeout awaiting response/i
+
+async function gh(args, retries = 3) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const {stdout, stderr} = await exec("gh", args, {maxBuffer: 64 * 1024 * 1024})
+      return {stdout, stderr}
+    } catch (error) {
+      const detail = String((error && error.stderr) || (error && error.message) || '')
+      if (attempt >= retries || !TRANSIENT.test(detail)) throw error
+      log(`GitHub 接口暂时不可用，${(attempt + 1) * 2}s 后重试：${args[0]} ${args[1] || ''}`)
+      await sleep((attempt + 1) * 2000)
+    }
+  }
 }
 
 async function ghJson(args) {
   const {stdout} = await gh(args)
-  return JSON.parse(stdout)
+  const text = String(stdout || '').trim()
+  // DELETE 等请求返回 204 空响应，这里返回 null 而不是硬解 JSON。
+  return text ? JSON.parse(text) : null
 }
 
 // gh 的 --jq 输出是裸文本，不做 JSON.parse。
@@ -48,11 +62,15 @@ async function ghScalar(args) {
   return stdout.trim()
 }
 
+// 只有确实不存在（404）才返回 null；其他错误继续抛出，
+// 否则一次网络抖动会被误判成「仓库没装这个文件」，让验收在错误的前提下继续跑。
 async function ghJsonSafe(args) {
   try {
     return await ghJson(args)
-  } catch {
-    return null
+  } catch (error) {
+    const detail = String((error && error.stderr) || (error && error.message) || '')
+    if (/404|Not Found/i.test(detail)) return null
+    throw error
   }
 }
 
@@ -118,6 +136,28 @@ async function verifyPages(repo, pagePath, marker) {
   }
   return result
 }
+// 读取某个发布工作流在给定时刻之后是否运行过，并返回最近一次运行的结论。
+async function publishWorkflowState(repo, workflowFile, sinceMs) {
+  const data = await ghJsonSafe(['api', `repos/${repo}/actions/workflows/${workflowFile}/runs?per_page=5`])
+  const runs = (data && data.workflow_runs) || []
+  const latest = runs.length ? runs[0] : null
+  const ran = Boolean(latest && new Date(latest.created_at).getTime() >= sinceMs)
+  return { workflow: workflowFile, ran, conclusion: ran ? latest.conclusion : null, createdAt: latest ? latest.created_at : null }
+}
+
+// 等待全部发布工作流在合并后运行并成功。
+async function waitForPublishTargets(repo, workflowFiles, sinceMs, deadline) {
+  for (;;) {
+    const targets = []
+    for (const file of workflowFiles) targets.push(await publishWorkflowState(repo, file, sinceMs))
+    const evaluation = evaluatePublishTargets(targets)
+    if (evaluation.pass) return { targets, evaluation }
+    if (Date.now() > deadline) return { targets, evaluation }
+    log(`等待发布工作流：${targets.map(t => `${t.workflow}=${t.ran ? t.conclusion : '未运行'}`).join('，')}`)
+    await sleep(15000)
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   const repo = args.repo
@@ -181,10 +221,14 @@ async function main() {
   const baseSha = await ghScalar(['api', `repos/${repo}/git/ref/heads/${base}`, '--jq', '.object.sha'])
   await gh(['api', `repos/${repo}/git/refs`, '-X', 'POST', '-f', `ref=refs/heads/${branch}`, '-f', `sha=${baseSha}`])
   const body = `# 端到端验收 ${marker}\n\n本页由 scripts/verify-e2e.mjs 自动创建，用于验证检查、审核与发布链路。\n`
-  await gh(['api', `repos/${repo}/contents/${pagePath}`, '-X', 'PUT',
+  // 目标文件已存在时 GitHub 要求带 sha，否则返回 422；不存在则是新建。
+  const existing = await ghJsonSafe(['api', `repos/${repo}/contents/${pagePath}?ref=${branch}`])
+  const putArgs = ['api', `repos/${repo}/contents/${pagePath}`, '-X', 'PUT',
     '-f', `message=chore: 端到端验收页面 ${marker}`,
     '-f', `content=${Buffer.from(body).toString('base64')}`,
-    '-f', `branch=${branch}`])
+    '-f', `branch=${branch}`]
+  if (existing && existing.sha) putArgs.push('-f', `sha=${existing.sha}`)
+  await gh(putArgs)
   record('提交验收页面', `${pagePath}（${marker}）`)
 
   const pr = await ghJson(['api', `repos/${repo}/pulls`, '-X', 'POST',
@@ -209,10 +253,19 @@ async function main() {
     record('人工合并', result && result.merged ? '已按要求由维护者合并' : '合并未成功（可能有冲突或必需检查未满足）')
   }
   const settleMs = expected.merged ? 0 : 90000
-  const {merged} = await waitForMergeState(repo, pr.number, Date.now() + settleMs + 120000, expected.merged)
+  const {merged, pr: mergedPr} = await waitForMergeState(repo, pr.number, Date.now() + settleMs + 120000, expected.merged)
   const verdict = judge({expected, actualMerged: merged})
   record('实际合并行为', merged ? 'PR 已被合并' : 'PR 保持开放')
 
+  const publishFiles = args['publish-workflow'] ? [].concat(args['publish-workflow']) : []
+  let publishEvaluation = null
+  if (publishFiles.length && merged) {
+    // 以实际合并时间为准，避免把合并前的旧运行记录误判为这次发布。
+    const since = mergedPr && mergedPr.mergedAt ? new Date(mergedPr.mergedAt).getTime() : Date.now() - 600000
+    const outcome = await waitForPublishTargets(repo, publishFiles, since, Date.now() + 8 * 60000)
+    publishEvaluation = outcome.evaluation
+    record('发布工作流', outcome.targets.map(t => `${t.workflow}=${t.ran ? t.conclusion : '未运行'}`).join('，'))
+  }
   let pages = {checked: false, reason: '尚未合并，跳过发布验证'}
   if (merged) pages = await verifyPages(repo, pagePath, marker)
   if (pages.checked) record('发布验证', describePages(pages))
@@ -224,8 +277,10 @@ async function main() {
   }
 
   report.pages = pages
-  report.verdict = verdict.pass ? 'pass' : 'fail'
-  report.detail = verdict.detail
+  report.publish = publishEvaluation
+  const failed = !verdict.pass || (publishEvaluation && !publishEvaluation.pass)
+  report.verdict = failed ? 'fail' : 'pass'
+  report.detail = !verdict.pass ? verdict.detail : (publishEvaluation ? publishEvaluation.detail : verdict.detail)
   return report
 }
 

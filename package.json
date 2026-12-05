@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vitepress dev content",
     "build": "node scripts/sync-version.mjs && node scripts/check-content.mjs && vitepress build content",
@@ -14,9 +16,10 @@
     "verify:e2e": "node scripts/verify-e2e.mjs"
   },
   "devDependencies": {
+    "markdown-it": "15.0.3",
+    "markdown-it-task-lists": "^2.1.1",
     "markdownlint-cli2": "0.24.2",
-    "vitepress": "1.6.4",
-    "markdown-it": "15.0.3"
+    "vitepress": "1.6.4"
   },
   "overrides": {
     "vite": "7.3.8",

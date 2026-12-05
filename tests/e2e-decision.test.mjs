@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {policyEligibility, expectedMerge, judge, overallConclusion, describePages} from '../scripts/e2e-decision.mjs'
+import {policyEligibility, expectedMerge, judge, overallConclusion, describePages, evaluatePublishTargets} from '../scripts/e2e-decision.mjs'
 
 const autoConf = {automation: {mode: 'auto', trustedAuthors: ['alice'], allowedPaths: ['content/'], deniedPaths: []}}
 const doc = {filename: 'content/guide/e2e.md', status: 'added'}
@@ -58,6 +58,17 @@ test('发布校验的描述区分站点内容与非站点内容', () => {
   assert.match(deploy, /123/)
   assert.doesNotMatch(deploy, /包含验收标记/)
   assert.match(describePages({checked: false, reason: '尚未合并'}), /跳过发布验证/)
+})
+
+test('发布工作流必须都真的运行并成功，漏掉一个都要判失败', () => {
+  const ok = evaluatePublishTargets([{ workflow: 'pages.yml', ran: true, conclusion: 'success' }, { workflow: 'deploy-cloudflare.yml', ran: true, conclusion: 'success' }])
+  assert.equal(ok.pass, true)
+  const missing = evaluatePublishTargets([{ workflow: 'pages.yml', ran: true, conclusion: 'success' }, { workflow: 'deploy-cloudflare.yml', ran: false, conclusion: null }])
+  assert.equal(missing.pass, false)
+  assert.match(missing.detail, /deploy-cloudflare\.yml/)
+  const failed = evaluatePublishTargets([{ workflow: 'pages.yml', ran: true, conclusion: 'failure' }])
+  assert.equal(failed.pass, false)
+  assert.match(failed.detail, /未成功/)
 })
 
 test('GitHub CLI 的大写枚举必须被正确识别', () => {

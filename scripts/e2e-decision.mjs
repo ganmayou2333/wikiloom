@@ -16,6 +16,20 @@ export function overallConclusion(checks) {
   return 'success'
 }
 
+// 判定一组发布工作流在合并后是否都真的运行并成功。
+// 只看主站会漏掉「备用源被静默跳过」这类问题，因此每个目标都要单独核对。
+export function evaluatePublishTargets(targets) {
+  const missing = targets.filter(t => !t.ran)
+  const failed = targets.filter(t => t.ran && t.conclusion !== 'success')
+  if (missing.length) {
+    return { pass: false, detail: `合并后未运行的发布工作流：${missing.map(t => t.workflow).join('、')}` }
+  }
+  if (failed.length) {
+    return { pass: false, detail: `发布工作流未成功：${failed.map(t => `${t.workflow}(${t.conclusion})`).join('、')}` }
+  }
+  return { pass: true, detail: `发布工作流均已成功运行：${targets.map(t => t.workflow).join('、')}` }
+}
+
 // 描述发布校验结果。验收文件只有落在站点内容目录里才会出现在 Pages 上，
 // 其余情况只确认发布动作确实发生过，不能拿标记去比对线上页面。
 export function describePages(pages) {
