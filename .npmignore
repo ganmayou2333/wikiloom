@@ -1,0 +1,7 @@
+# npm 打包时排除构建产物与本机脚本
+node_modules/
+content/.vitepress/cache/
+content/.vitepress/dist/
+.e2e/
+.git/
+*.log

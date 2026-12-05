@@ -1,7 +1,6 @@
 {
-  "name": "github-wiki-template",
+  "name": "wikiforge",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -24,5 +23,43 @@
   "overrides": {
     "vite": "7.3.8",
     "katex": "^0.19.1"
-  }
+  },
+  "description": "把 Markdown 仓库变成带审稿流的 GitHub Pages Wiki：内容检查、审核模式、自动合并与发布一体",
+  "keywords": [
+    "wiki",
+    "github-pages",
+    "vitepress",
+    "documentation",
+    "markdown",
+    "review",
+    "auto-merge",
+    "wiki-template",
+    "知识库",
+    "文档"
+  ],
+  "bin": {
+    "wikiforge": "bin/wikiforge.mjs"
+  },
+  "files": [
+    "bin",
+    "content/index.md",
+    "content/guide",
+    "content/public",
+    "content/.vitepress/config.mjs",
+    "content/.vitepress/markdown.mjs",
+    "content/.vitepress/site.mjs",
+    "content/.vitepress/version.mjs",
+    "content/.vitepress/theme",
+    "scripts",
+    "tests",
+    "docs",
+    ".github",
+    "wiki.config.json",
+    ".markdownlint-cli2.jsonc",
+    "wrangler.jsonc",
+    "LICENSE",
+    "LICENSE-CONTENT",
+    "CHANGELOG.md",
+    "README.md"
+  ]
 }

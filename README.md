@@ -2,6 +2,13 @@
 
 基于 GitHub 仓库、Pull Request、Actions 和 Pages 的开源 Wiki 模板。贡献者使用 Markdown 投稿；提交经检查并合并后发布。
 
+本项目以 npm 包 **`wikiforge`** 分发，一条命令生成一个新站点骨架：
+
+```sh
+npx wikiforge my-wiki
+cd my-wiki && npm install && npm run dev
+```
+
 当前版本：**V0.1.0**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 快速开始

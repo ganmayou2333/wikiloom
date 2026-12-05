@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+// wikiforge —— 从本包生成一个新的 Wiki 仓库骨架。
+//
+// 用法：npx wikiforge <站点名> [目标目录]
+//   站点名同时作为 npm 包名（须为合法的小写短横线名）与站点标题。
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
+
+const COPY_DIRS = ['content', 'scripts', 'docs', '.github']
+const COPY_FILES = ['wiki.config.json', '.markdownlint-cli2.jsonc', 'wrangler.jsonc', 'LICENSE', 'LICENSE-CONTENT', 'CHANGELOG.md']
+const SKIP = new Set(['node_modules', '.git', '.e2e', 'cache', 'dist', 'pages'])
+
+function fail(message) {
+  console.error(`wikiforge: ${message}`)
+  process.exit(2)
+}
+
+function usage() {
+  console.log('用法：npx wikiforge <站点名> [目标目录]')
+  console.log('示例：npx wikiforge my-wiki ./my-wiki')
+}
+
+function copyDir(from, to) {
+  fs.mkdirSync(to, { recursive: true })
+  for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue
+    const src = path.join(from, entry.name)
+    const dst = path.join(to, entry.name)
+    if (entry.isDirectory()) copyDir(src, dst)
+    else fs.copyFileSync(src, dst)
+  }
+}
+
+function sitePackage(name) {
+  return {
+    name,
+    version: pkg.version,
+    private: true,
+    type: 'module',
+    license: pkg.license,
+    description: '由 wikiforge 生成的 Wiki 站点',
+    engines: pkg.engines,
+    scripts: {
+      dev: 'vitepress dev content',
+      build: pkg.scripts.build,
+      preview: 'vitepress preview content',
+      check: pkg.scripts.check,
+      test: pkg.scripts.test,
+      'verify:e2e': pkg.scripts['verify:e2e']
+    },
+    devDependencies: pkg.devDependencies,
+    overrides: pkg.overrides
+  }
+}
+
+const SITE_GITIGNORE = [
+  'node_modules/',
+  'content/.vitepress/cache/',
+  'content/.vitepress/dist/',
+  '.e2e/',
+  '*.log',
+  '.env',
+  ''
+].join('\n')
+
+const args = process.argv.slice(2)
+if (args.includes('--help') || args.includes('-h') || args.length === 0) {
+  usage()
+  process.exit(args.length === 0 ? 2 : 0)
+}
+
+const name = args[0]
+const target = path.resolve(args[1] || name)
+if (!/^[a-z0-9][a-z0-9._-]*$/.test(name)) fail(`站点名必须是合法的小写短横线名：${name}`)
+if (fs.existsSync(target) && fs.readdirSync(target).length > 0) fail(`目标目录非空：${target}`)
+
+fs.mkdirSync(target, { recursive: true })
+for (const dir of COPY_DIRS) {
+  const src = path.join(pkgRoot, dir)
+  if (fs.existsSync(src)) copyDir(src, path.join(target, dir))
+}
+for (const file of COPY_FILES) {
+  const src = path.join(pkgRoot, file)
+  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(target, file))
+}
+
+const configPath = path.join(target, 'wiki.config.json')
+if (fs.existsSync(configPath)) {
+  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+  config.title = name
+  config.description = `由 wikiforge 生成的 ${name}`
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8')
+}
+
+fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(sitePackage(name), null, 2) + '\n', 'utf8')
+fs.writeFileSync(path.join(target, '.gitignore'), SITE_GITIGNORE, 'utf8')
+fs.writeFileSync(
+  path.join(target, 'README.md'),
+  `# ${name}\n\n由 [wikiforge](https://www.npmjs.com/package/wikiforge) v${pkg.version} 生成。\n\n## 本地开发\n\n\`\`\`sh\nnpm install\nnpm run dev\n\`\`\`\n\n## 部署\n\n1. 在仓库 Settings → Pages → Build and deployment → Source 选择 GitHub Actions。
+2. 提交到默认分支，Actions 会自动构建并发布。
+3. 在 wiki.config.json 里配置站点名称、简介与审核模式。\n`,
+  'utf8'
+)
+
+console.log(`已生成 ${name} → ${target}`)
+console.log('下一步：')
+console.log(`  cd ${path.relative(process.cwd(), target) || '.'}`)
+console.log('  npm install')
+console.log('  npm run dev          # 本地预览')
+console.log('  npm run check        # 内容检查 + Markdown 检查 + 构建')
+console.log('然后在仓库 Settings → Pages 选择 GitHub Actions，并按需调整 wiki.config.json 的审核模式。')
