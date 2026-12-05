@@ -42,6 +42,7 @@
   },
   "files": [
     "bin",
+    "design-system",
     "content/index.md",
     "content/guide",
     "content/public",
