@@ -10,7 +10,11 @@ import { fileURLToPath } from 'node:url'
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
 
-const COPY_DIRS = ['content', 'scripts', 'tests', 'docs', '.github', 'design-system']
+// docs/ 按**白名单**分发：只有对任何新站点都成立的文档才跟着走。
+// 模板仓库自己的《验收记录》与 screenshots/ 截图是对 wikiforge 自身在某个具体
+// 仓库上的实跑记录与示例站外观，对新站点不成立，整目录复制会误导使用者。
+const COPY_DIRS = ['content', 'scripts', 'tests', '.github', 'design-system']
+const COPY_DOCS = ['acceptance.md', 'troubleshooting.md']
 const COPY_FILES = ['wiki.config.json', '.markdownlint-cli2.jsonc', 'wrangler.jsonc', 'LICENSE', 'LICENSE-CONTENT', 'CHANGELOG.md']
 const SKIP = new Set(['node_modules', '.git', '.e2e', 'cache', 'dist', 'pages'])
 
@@ -86,6 +90,13 @@ for (const dir of COPY_DIRS) {
 for (const file of COPY_FILES) {
   const src = path.join(pkgRoot, file)
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(target, file))
+}
+for (const file of COPY_DOCS) {
+  const src = path.join(pkgRoot, 'docs', file)
+  if (fs.existsSync(src)) {
+    fs.mkdirSync(path.join(target, 'docs'), { recursive: true })
+    fs.copyFileSync(src, path.join(target, 'docs', file))
+  }
 }
 
 const configPath = path.join(target, 'wiki.config.json')
