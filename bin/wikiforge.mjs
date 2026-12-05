@@ -96,6 +96,15 @@ if (fs.existsSync(configPath)) {
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8')
 }
 
+// 站点实例（基线 + 实例 = 单一真相源）：新站点必须带一份实例，
+// 只写令牌覆盖值 / 特例 / 冻结面 / 验收命令，通用规则留在基线里。
+const instancePath = path.join(target, 'docs', 'design-system', 'MASTER.md')
+const instanceStub = path.join(pkgRoot, 'bin', 'site-instance.stub.md')
+if (fs.existsSync(instanceStub)) {
+  fs.mkdirSync(path.dirname(instancePath), { recursive: true })
+  fs.writeFileSync(instancePath, fs.readFileSync(instanceStub, 'utf8').replace(/\{\{SITE_NAME\}\}/g, name), 'utf8')
+}
+
 fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(sitePackage(name), null, 2) + '\n', 'utf8')
 fs.writeFileSync(path.join(target, '.gitignore'), SITE_GITIGNORE, 'utf8')
 fs.writeFileSync(

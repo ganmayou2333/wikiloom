@@ -42,6 +42,7 @@
   },
   "files": [
     "bin",
+    "bin/site-instance.stub.md",
     "design-system",
     "content/index.md",
     "content/guide",
