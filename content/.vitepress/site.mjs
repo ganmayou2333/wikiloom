@@ -20,3 +20,6 @@ export function resolveCredit(config) {
 }
 
 export const credit = resolveCredit(settings)
+
+// 页脚左侧的站点版权信息，可选；未配置时页脚只显示右侧署名。
+export const copyright = (settings && settings.copyright) || ''

@@ -2,4 +2,16 @@
 :root { --vp-font-family-base: 'DM Sans','Noto Sans SC',sans-serif; --vp-c-brand-1: var(--wiki-accent,#236b61); --vp-c-brand-2: #3d7d74; --vp-c-brand-3: #588f87; --vp-c-brand-2: color-mix(in srgb,var(--wiki-accent,#236b61) 88%,#fff); --vp-c-brand-3: color-mix(in srgb,var(--wiki-accent,#236b61) 76%,#fff); --vp-home-hero-name-color: var(--vp-c-brand-1); --vp-button-brand-bg: var(--vp-c-brand-1); }
 .VPNavBar {backdrop-filter: blur(14px)} .VPHomeHero .name {letter-spacing:-.045em} .VPHomeHero .text {letter-spacing:-.035em} .VPFeature {border-radius:16px!important} .VPDoc h1 {letter-spacing:-.035em} .VPFooter {font-size:13px} .VPSidebarItem .text {font-weight:500} .VPHome {padding-bottom:80px}
 
-.wiki-credit { padding: 24px; border-top: 1px solid var(--vp-c-divider); text-align: center; color: var(--vp-c-text-2); font-size: 13px; }
+/* 导航栏标识 */
+.site-mark { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; letter-spacing: .02em; border-left: 3px solid var(--vp-c-brand-1); padding-left: 8px; }
+.site-logo { display: inline-flex; width: 18px; height: 18px; color: var(--vp-c-brand-1); }
+.site-logo svg { width: 100%; height: 100%; }
+
+/* 页脚：左侧站点版权信息，右侧一行小字的 powered-by 署名（同 MediaWiki 页脚形态） */
+.wiki-credit { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; padding: 16px 24px 24px; border-top: 1px solid var(--vp-c-divider); color: var(--vp-c-text-2); font-size: 12px; line-height: 1.7; }
+.wiki-credit-info { flex: 1 1 320px; min-width: 0; }
+.wiki-credit-copyright { margin: 0; }
+.wiki-credit-powered { flex: none; margin: 0; font-size: 12px; color: var(--vp-c-text-3); }
+.wiki-credit-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.wiki-credit-link:hover { color: var(--vp-c-brand-1); }
+@media (max-width: 640px) { .wiki-credit { flex-direction: column; align-items: flex-start; } }
