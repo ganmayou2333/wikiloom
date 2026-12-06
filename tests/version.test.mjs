@@ -22,3 +22,11 @@ test('版本模块内容与同步脚本的输出一致', () => {
 test('版本号遵循语义化版本格式', () => {
   assert.match(version, /^\d+\.\d+\.\d+$/)
 })
+
+test('README 的当前版本标注与 package.json 一致', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8')
+  assert.ok(
+    readme.includes(`当前版本：**V${pkg.version}**`),
+    'README 的当前版本标注与 package.json 不一致'
+  )
+})
