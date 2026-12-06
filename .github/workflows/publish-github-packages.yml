@@ -28,6 +28,20 @@ jobs:
       - run: npm ci
       - name: Check package
         run: npm run check
+      - name: Check whether this version is already published
+        # 同一个版本号在同一个 registry 上只允许发布一次。Release 事件会重复触发
+        # 本工作流（补打标签或重跑），不先查版本是否存在，重跑会失败。
+        id: version
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "@ganmayou2333/wikiloom@$version" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Set package name and repository for GitHub Packages
         # GitHub Packages 的 npm registry 只接受带 scope 的包名，与 npmjs 上的
         # `wikiloom` 是两个包身份；repository 指向本仓库，发布后包会挂在仓库的
@@ -39,7 +53,10 @@ jobs:
         if: ${{ inputs.dry-run == true }}
         run: npm publish --dry-run --registry https://npm.pkg.github.com
       - name: Publish
-        if: ${{ inputs.dry-run != true }}
+        if: ${{ inputs.dry-run != true && steps.version.outputs.published != 'true' }}
         run: npm publish --registry https://npm.pkg.github.com --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Skip (already published)
+        if: ${{ inputs.dry-run != true && steps.version.outputs.published == 'true' }}
+        run: echo "@ganmayou2333/wikiloom@${{ steps.version.outputs.version }} 已在 GitHub Packages 发布，跳过。"
