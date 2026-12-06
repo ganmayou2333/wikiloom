@@ -27,9 +27,12 @@ export default {
         h('p', {class: 'wiki-credit-copyright'}, copyright),
       ]) : null,
       credit ? h('p', {class: 'wiki-credit-powered'}, [
-        '本站内容由 ',
-        h('a', {class: 'wiki-credit-link', href: 'https://github.com/ganmayou2333/wikiloom'}, '织识 Wikiloom'),
-        ' 驱动',
+        logo(),
+        h('span', null, [
+          '本站内容由 ',
+          h('a', {class: 'wiki-credit-link', href: 'https://github.com/ganmayou2333/wikiloom'}, '织识 Wikiloom'),
+          ' 驱动',
+        ]),
       ]) : null,
     ]),
   }),

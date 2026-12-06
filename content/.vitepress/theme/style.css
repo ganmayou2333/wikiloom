@@ -11,7 +11,8 @@
 .wiki-credit { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; padding: 16px 24px 24px; border-top: 1px solid var(--vp-c-divider); color: var(--vp-c-text-2); font-size: 12px; line-height: 1.7; }
 .wiki-credit-info { flex: 1 1 320px; min-width: 0; }
 .wiki-credit-copyright { margin: 0; }
-.wiki-credit-powered { flex: none; margin: 0; font-size: 12px; color: var(--vp-c-text-3); }
+.wiki-credit-powered { flex: none; margin: 0; font-size: 12px; color: var(--vp-c-text-3); display: inline-flex; align-items: center; gap: 6px; }
+.wiki-credit-powered .site-logo { width: 14px; height: 14px; flex: none; }
 .wiki-credit-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .wiki-credit-link:hover { color: var(--vp-c-brand-1); }
 @media (max-width: 640px) { .wiki-credit { flex-direction: column; align-items: flex-start; } }
