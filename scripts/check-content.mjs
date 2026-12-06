@@ -5,13 +5,21 @@ import settings from '../wiki.config.json' with {type:'json'}
 const errors = []
 const warnings = []
 const external = new Set()
+// 动态路由模块：构建期由 VitePress 加载，不是附件
+const routeModule = file => /\.paths\.(mjs|js|ts|mts)$/.test(file)
+// 动态路由模板：正文由 paths 模块在构建期注入，标题也由注入内容给出
+const routeTemplate = text => text.includes('<!--@content-->')
 function walk(dir) { return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e => e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(dir,e.name)) : [path.join(dir,e.name)]) }
 for (const file of walk('content')) {
   if (file.endsWith('.md')) {
     const text = fs.readFileSync(file,'utf8')
     const h1 = countH1(text)
-    if (h1 === 0) errors.push(`${file}: 请添加一个一级标题（# 标题）`)
-    if (h1 > 1) errors.push(`${file}: 只能有一个一级标题，当前有 ${h1} 个`)
+    if (routeTemplate(text)) {
+      if (h1 > 0) errors.push(`${file}: 动态路由模板不要写一级标题（标题由构建期生成内容给出）`)
+    } else {
+      if (h1 === 0) errors.push(`${file}: 请添加一个一级标题（# 标题）`)
+      if (h1 > 1) errors.push(`${file}: 只能有一个一级标题，当前有 ${h1} 个`)
+    }
     for (const match of text.matchAll(/!?\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)/g)) {
       const target = match[1].replace(/^<|>$/g,'')
       if (/^https?:\/\//i.test(target)) { external.add(target); continue }
@@ -21,6 +29,8 @@ for (const file of walk('content')) {
         if (!fs.existsSync(resolved)) errors.push(`${file}: 图片不存在：${target}`)
       }
     }
+  } else if (routeModule(file)) {
+    // 构建期模块，不是附件
   } else if (file.startsWith(path.join('content','public') + path.sep)) {
     const ext=path.extname(file).toLowerCase()
     if (!settings.attachments.allowedExtensions.includes(ext)) errors.push(`${file}: 不允许的附件类型 ${ext}`)

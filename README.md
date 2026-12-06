@@ -11,7 +11,7 @@ npx wikiloom my-wiki
 cd my-wiki && npm install && npm run dev
 ```
 
-当前版本：**V0.1.3**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**V0.1.4**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 源码仓库：<https://github.com/ganmayou2333/wikiloom>
 
@@ -28,7 +28,7 @@ cd my-wiki && npm install && npm run dev
 
 `wiki.config.json` 控制名称、描述、Logo、主题颜色、页脚、导航、附件和审核策略。`accentColor` 同时决定品牌色的三档明暗和浏览器标签页主题色，改一处即可。顶部链接在 `nav` 中配置；如果删除投稿指南或示例页面，也要更新首页和其他引用。`lang` 设置 HTML 语言。`navigation` 的键是相对于 `content/`、不带 `.md` 后缀的路径；未指定页面自动加入导航。Logo 使用 `content/public/` 下的站点绝对路径，例如 `/logo.svg`（子路径部署请测试）。首页 hero 内容在 `content/index.md` 中。
 
-页面放在 `content/` 下，以 `# 标题` 开始。图片和附件放在 `content/public/`（建议使用 `content/public/assets/`），从 Markdown 使用 `/assets/文件名` 引用。附件类型和大小由 `attachments` 设置；`content/public/` 及其任意子目录都可以放附件，内容检查与自动合并策略使用同一套路径约定。不要把敏感信息放入公开仓库。
+页面放在 `content/` 下，以 `# 标题` 开始。页面可以用 `[[分类:名称]]` 内联标记或 frontmatter 的 `categories` 声明所属分类，构建期会为每个分类生成分类页，并生成「全部分类」索引页（`/category/index`）。图片和附件放在 `content/public/`（建议使用 `content/public/assets/`），从 Markdown 使用 `/assets/文件名` 引用。附件类型和大小由 `attachments` 设置；`content/public/` 及其任意子目录都可以放附件，内容检查与自动合并策略使用同一套路径约定。不要把敏感信息放入公开仓库。
 
 ## 审核模式
 

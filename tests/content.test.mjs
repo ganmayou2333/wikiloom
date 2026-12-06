@@ -37,3 +37,16 @@ test('附件放在 content/public 之外必须阻止构建',()=>{
  const result=check({'sample.md':'# 标题\n','assets/a.pdf':'%PDF-1.4'})
  assert.notEqual(result.status,0); assert.match(result.stderr,/附件请放入 content\/public\//)
 })
+
+test('动态路由模板的正文由构建期注入，模板本身不写一级标题',()=>{
+ const ok=check({'category/[category].md':'<!--@content-->\n'})
+ assert.equal(ok.status,0,ok.stderr)
+})
+test('动态路由模板写一级标题时必须阻止构建',()=>{
+ const result=check({'category/[category].md':'# 标题\n\n<!--@content-->\n'})
+ assert.notEqual(result.status,0); assert.match(result.stderr,/动态路由模板/)
+})
+test('动态路由模块不是附件，不按附件规则报错',()=>{
+ const ok=check({'sample.md':'# 标题\n','category/[category].paths.mjs':'export default {paths: []}\n'})
+ assert.equal(ok.status,0,ok.stderr)
+})

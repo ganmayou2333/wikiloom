@@ -31,3 +31,11 @@
 .wiki-credit-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .wiki-credit-link:hover { color: var(--vp-c-brand-1); }
 @media (max-width: 640px) { .wiki-credit { flex-direction: column; align-items: flex-start; } }
+
+/* 分类标记：直角 + 1px 描边，悬停转高光色（无圆角、无阴影、无渐变） */
+.wiki-category { display: inline-flex; align-items: center; padding: 0 6px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); color: var(--vp-c-brand-1); text-decoration: none; font-size: 13px; line-height: 1.7; cursor: pointer; transition: border-color 200ms ease, color 200ms ease; }
+.wiki-category:hover { border-color: var(--vp-c-brand-1); }
+.wiki-category:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+
+/* 页面底部的分类栏 */
+.wiki-category-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--vp-c-divider); color: var(--vp-c-text-2); font-size: 13px; }

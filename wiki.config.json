@@ -75,6 +75,10 @@
     {
       "text": "示例页面",
       "link": "/guide/demo"
+    },
+    {
+      "text": "分类",
+      "link": "/category/index"
     }
   ]
 }
