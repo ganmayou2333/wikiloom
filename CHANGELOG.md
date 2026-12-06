@@ -2,6 +2,25 @@
 
 本项目采用语义化版本。`0.1.x` 是首个可运行版本系列：内容投稿、检查、审核合并与 Pages 发布链路已可端到端运行；同一系列内的修订以 `x` 位递增。
 
+## V0.1.3 - 2026-12-06
+
+补齐 0.1.2 之后的站点改进，并让 npm 包在 GitHub 仓库首页直接可见。
+
+### 新增
+
+- README 顶部加 npm 版本、许可与演示站徽章；仓库加 topics 与 homepage 指向演示站。npm 包与源码仓库从此在 GitHub 首页互相可见。
+- 页脚徽章：`wiki.config.json` 的 `badges` 数组可配置多样式徽章（hosted / license / mark），图形全部内联 SVG 现场绘制，不引外部图片与 CDN 资源。
+
+### 修复
+
+- 页脚 powered-by 署名与导航标识此前绕过 `wiki.config.json` 直接硬编码框架名，改动 `footer` 不生效、版本号丢失；改为读配置，版本号随包同步。
+- 主题样式此前 `@import` 外链 Google Fonts，违反本仓库自身基线（MASTER.md §3.2 禁止外链字体）；改用系统字体栈，实测产物中 `fonts.googleapis` / `fonts.gstatic` 出现次数为 0。
+- 主题自有样式违反自身六禁基线：`.VPFeature` 等元素带圆角、阴影与 `backdrop-filter`；圆角归零、阴影置空，层级改用 clip-path 切角与 1px 描边表达，并新增防回归测试。
+
+### 发布
+
+- 走 npm 受信任发布（Trusted Publishing / OIDC）：仓库不保存长期 npm token，CI 用 OIDC 身份换取短期发布凭证，发布带 `--provenance`。工作流 `.github/workflows/publish-npm.yml`，打 GitHub Release 或手动 `workflow_dispatch` 均可触发。
+
 ## V0.1.2 - 2026-12-05
 
 补齐包元数据，把源码公开到 GitHub，并改用受信任发布（OIDC）出包。
