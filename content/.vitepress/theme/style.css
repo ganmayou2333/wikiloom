@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
-:root { --vp-font-family-base: 'DM Sans','Noto Sans SC',sans-serif; --vp-c-brand-1: var(--wiki-accent,#236b61); --vp-c-brand-2: #3d7d74; --vp-c-brand-3: #588f87; --vp-c-brand-2: color-mix(in srgb,var(--wiki-accent,#236b61) 88%,#fff); --vp-c-brand-3: color-mix(in srgb,var(--wiki-accent,#236b61) 76%,#fff); --vp-home-hero-name-color: var(--vp-c-brand-1); --vp-button-brand-bg: var(--vp-c-brand-1); }
+/* 六禁（MASTER.md §3.2 / §6）：只用系统字体栈，不引 CDN 字体。 */
+:root { --vp-font-family-base: system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif; --vp-font-family-mono: ui-monospace,'SF Mono',Consolas,'Helvetica Neue',monospace; --vp-c-brand-1: var(--wiki-accent,#236b61); --vp-c-brand-2: #3d7d74; --vp-c-brand-3: #588f87; --vp-c-brand-2: color-mix(in srgb,var(--wiki-accent,#236b61) 88%,#fff); --vp-c-brand-3: color-mix(in srgb,var(--wiki-accent,#236b61) 76%,#fff); --vp-home-hero-name-color: var(--vp-c-brand-1); --vp-button-brand-bg: var(--vp-c-brand-1); }
 .VPNavBar {backdrop-filter: blur(14px)} .VPHomeHero .name {letter-spacing:-.045em} .VPHomeHero .text {letter-spacing:-.035em} .VPFeature {border-radius:16px!important} .VPDoc h1 {letter-spacing:-.035em} .VPFooter {font-size:13px} .VPSidebarItem .text {font-weight:500} .VPHome {padding-bottom:80px}
 
 /* 导航栏标识 */
