@@ -1,9 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { accentColor, siteHead, resolveCredit, resolveBadges, versionLabel, generator } from '../content/.vitepress/site.mjs'
 import { MARKS, MARK_IDS } from '../content/.vitepress/marks.mjs'
 import settings from '../wiki.config.json' with { type: 'json' }
 import pkg from '../package.json' with { type: 'json' }
+
+const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 
 test('theme-color 元标签跟随 accentColor 配置，而不是写死的颜色', () => {
   assert.match(accentColor, /^#[0-9a-f]{6}$/i)
@@ -38,6 +43,26 @@ test('页脚徽章过滤掉缺 kind 的条目', () => {
   const list = resolveBadges({ badges: [{ name: '无 kind' }, null, { kind: 'license', name: 'OK' }] })
   assert.equal(list.length, 1)
   assert.equal(list[0].kind, 'license')
+})
+
+test('自有源码不含六禁字面量（注释纪律：正则不剥注释）', () => {
+  const files = [
+    'content/.vitepress/theme/style.css',
+    'content/.vitepress/theme/index.js',
+    'content/.vitepress/marks.mjs',
+    'content/.vitepress/site.mjs',
+  ]
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(root, file), 'utf8')
+    // 圆角只能是 0；阴影只能是 none；不允许渐变
+    for (const m of text.matchAll(/border-radius:\s*([^;!}\s]+)/g)) {
+      assert.equal(m[1], '0', file + ' 含非零圆角：' + m[0])
+    }
+    for (const m of text.matchAll(/box-shadow:\s*([^;!}\s]+)/g)) {
+      assert.equal(m[1], 'none', file + ' 含阴影：' + m[0])
+    }
+    assert.ok(!/linear-gradient/.test(text), file + ' 含渐变')
+  }
 })
 
 test('徽章图标全部是内联 SVG，不引外部图片', () => {

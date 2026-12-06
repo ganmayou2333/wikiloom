@@ -1,6 +1,11 @@
 /* 六禁（MASTER.md §3.2 / §6）：只用系统字体栈，不引 CDN 字体。 */
 :root { --vp-font-family-base: system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif; --vp-font-family-mono: ui-monospace,'SF Mono',Consolas,'Helvetica Neue',monospace; --vp-c-brand-1: var(--wiki-accent,#236b61); --vp-c-brand-2: #3d7d74; --vp-c-brand-3: #588f87; --vp-c-brand-2: color-mix(in srgb,var(--wiki-accent,#236b61) 88%,#fff); --vp-c-brand-3: color-mix(in srgb,var(--wiki-accent,#236b61) 76%,#fff); --vp-home-hero-name-color: var(--vp-c-brand-1); --vp-button-brand-bg: var(--vp-c-brand-1); }
-.VPNavBar {backdrop-filter: blur(14px)} .VPHomeHero .name {letter-spacing:-.045em} .VPHomeHero .text {letter-spacing:-.035em} .VPFeature {border-radius:16px!important} .VPDoc h1 {letter-spacing:-.035em} .VPFooter {font-size:13px} .VPSidebarItem .text {font-weight:500} .VPHome {padding-bottom:80px}
+/* 六禁第 1、2 条：直角 + 1px 描边表达层级，不留圆角与阴影。
+ * VitePress 默认主题自带圆角与阴影，这里统一压平；切角用 clip-path 实现。
+ */
+.VPNavBar {backdrop-filter: none} .VPHomeHero .name {letter-spacing:-.045em} .VPHomeHero .text {letter-spacing:-.035em} .VPFeature {border-radius: 0 !important; box-shadow: none !important; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); border: 1px solid var(--vp-c-divider)} .VPButton {border-radius: 0 !important; box-shadow: none !important}
+/* 首页 hero 的 action 按钮与内联链接同样压平 */
+.VPHomeHero .link {border-radius: 0 !important; box-shadow: none !important} .VPDoc h1 {letter-spacing:-.035em} .VPFooter {font-size:13px} .VPSidebarItem .text {font-weight:500} .VPHome {padding-bottom:80px}
 
 /* 导航栏标识 */
 .site-mark { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; letter-spacing: .02em; border-left: 3px solid var(--vp-c-brand-1); padding-left: 8px; }
