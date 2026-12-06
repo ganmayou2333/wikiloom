@@ -1,0 +1,45 @@
+name: Publish to GitHub Packages
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: '只打包校验，不真正发布'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  # 写入仓库的 Packages 面板需要 packages: write。
+  packages: write
+concurrency:
+  group: github-packages-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          registry-url: 'https://npm.pkg.github.com'
+          cache: npm
+      - run: npm ci
+      - name: Check package
+        run: npm run check
+      - name: Set package name and repository for GitHub Packages
+        # GitHub Packages 的 npm registry 只接受带 scope 的包名，与 npmjs 上的
+        # `wikiloom` 是两个包身份；repository 指向本仓库，发布后包会挂在仓库的
+        # Packages 面板下。改写只发生在 CI 工作副本里，仓库里的 package.json 不变。
+        run: |
+          npm pkg set name="@ganmayou2333/wikiloom"
+          npm pkg set repository.url="https://github.com/ganmayou2333/wikiloom"
+      - name: Publish (dry run)
+        if: ${{ inputs.dry-run == true }}
+        run: npm publish --dry-run --registry https://npm.pkg.github.com
+      - name: Publish
+        if: ${{ inputs.dry-run != true }}
+        run: npm publish --registry https://npm.pkg.github.com --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

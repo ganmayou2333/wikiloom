@@ -9,7 +9,7 @@ const dir = path.join(root,'.github','workflows')
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.yml')).sort()
 
 test('存在全部预期的工作流',()=>{
-  assert.deepEqual(files,['auto-merge.yml','check.yml','deploy-cloudflare.yml','deploy.yml','publish-npm.yml'])
+  assert.deepEqual(files,['auto-merge.yml','check.yml','deploy-cloudflare.yml','deploy.yml','publish-github-packages.yml','publish-npm.yml'])
 })
 
 for (const file of files) {

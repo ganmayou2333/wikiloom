@@ -1,6 +1,6 @@
 # 织识 · Wikiloom
 
-[![npm](https://img.shields.io/npm/v/wikiloom.svg)](https://www.npmjs.com/package/wikiloom) [![license](https://img.shields.io/npm/l/wikiloom.svg)](LICENSE) [![pages](https://img.shields.io/badge/demo-在线预览-2ea44f)](https://ganmayou2333.github.io/wikiloom/)
+npm 包：<https://www.npmjs.com/package/wikiloom> · GitHub Packages：<https://github.com/ganmayou2333/wikiloom/packages> · 演示站：<https://ganmayou2333.github.io/wikiloom/> · 许可：Apache-2.0（见 [LICENSE](LICENSE)）
 
 基于 GitHub 仓库、Pull Request、Actions 和 Pages 的开源 Wiki 系统。贡献者使用 Markdown 投稿；提交经检查并合并后发布。
 

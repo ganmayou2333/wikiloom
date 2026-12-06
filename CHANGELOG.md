@@ -2,6 +2,19 @@
 
 本项目采用语义化版本。`0.1.x` 是首个可运行版本系列：内容投稿、检查、审核合并与 Pages 发布链路已可端到端运行；同一系列内的修订以 `x` 位递增。
 
+## V0.1.5 - 2026-12-06
+
+把包同时发布到 npmjs 与 GitHub Packages，并让 GitHub 仓库首页一眼能看到 npm 链接。
+
+### 新增
+
+- 新增 `.github/workflows/publish-github-packages.yml`：走 GitHub Packages 的 npm registry（`npm.pkg.github.com`），包名带 scope（`@ganmayou2333/wikiloom`），发布后挂在仓库的 Packages 面板下。CI 工作副本里改写包名与 `repository`，仓库里的 `package.json` 不变。
+- README 顶部的 npm / 许可 / 演示站徽章改为纯文本链接：徽章图片依赖第三方图床，在部分网络下加载不出来，链接文本不会失效。
+
+### 修复
+
+- `publish-npm.yml` 此前在重跑或补打标签时会以「cannot publish over the previously published version」失败：同一版本号在 npm 上只允许发布一次。现在先查版本是否已存在，已存在则跳过并打印说明。
+
 ## V0.1.4 - 2026-12-06
 
 补上 MediaWiki 式的分类页：页面声明分类后，构建期自动生成分类页与「全部分类」索引页，条目与计数全部实测得出。
