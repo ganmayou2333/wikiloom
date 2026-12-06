@@ -1,5 +1,7 @@
 # 织识 · Wikiloom
 
+[![npm](https://img.shields.io/npm/v/wikiloom.svg)](https://www.npmjs.com/package/wikiloom) [![license](https://img.shields.io/npm/l/wikiloom.svg)](LICENSE) [![pages](https://img.shields.io/badge/demo-在线预览-2ea44f)](https://ganmayou2333.github.io/wikiloom/)
+
 基于 GitHub 仓库、Pull Request、Actions 和 Pages 的开源 Wiki 系统。贡献者使用 Markdown 投稿；提交经检查并合并后发布。
 
 本项目以 npm 包 **`wikiloom`** 分发，一条命令生成一个新站点骨架：
