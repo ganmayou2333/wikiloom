@@ -7,6 +7,26 @@
   "footer": "Powered by 织识 Wikiloom",
   "copyright": "本站内容由社区共同维护 · 内容以 CC BY 4.0 释出，代码与编排以 Apache-2.0 释出",
   "poweredByUrl": "https://github.com/ganmayou2333/wikiloom",
+  "badges": [
+    {
+      "kind": "hosted",
+      "mark": "hex",
+      "label": "由织识承载",
+      "name": "Wikiloom",
+      "href": "https://github.com/ganmayou2333/wikiloom"
+    },
+    {
+      "kind": "license",
+      "mark": "bloom",
+      "label": "内容许可",
+      "name": "CC BY 4.0",
+      "href": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "kind": "mark",
+      "mark": "loom"
+    }
+  ],
   "showCredit": true,
   "navigation": {
     "guide": {

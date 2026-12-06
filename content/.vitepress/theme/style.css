@@ -7,6 +7,16 @@
 .site-logo { display: inline-flex; width: 18px; height: 18px; color: var(--vp-c-brand-1); }
 .site-logo svg { width: 100%; height: 100%; }
 
+/* 页脚徽章：一排可配置的徽章，直角 + 1px 描边（无圆角、无阴影、无渐变） */
+.wiki-badges { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin-bottom: 14px; }
+.wiki-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); text-decoration: none; font-size: 12px; line-height: 1.5; }
+.wiki-badge:hover { border-color: var(--vp-c-brand-1); }
+.wiki-badge-mark { display: inline-flex; width: 26px; height: 26px; flex: none; color: var(--vp-c-brand-1); }
+.wiki-badge-mark svg { width: 100%; height: 100%; }
+.wiki-badge-text { display: inline-flex; flex-direction: column; }
+.wiki-badge-label { color: var(--vp-c-text-3); }
+.wiki-badge-name { font-weight: 600; }
+
 /* 页脚：左侧站点版权信息，右侧一行小字的 powered-by 署名（同 MediaWiki 页脚形态） */
 .wiki-credit { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; padding: 16px 24px 24px; border-top: 1px solid var(--vp-c-divider); color: var(--vp-c-text-2); font-size: 12px; line-height: 1.7; }
 .wiki-credit-info { flex: 1 1 320px; min-width: 0; }

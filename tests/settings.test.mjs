@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { accentColor, siteHead, resolveCredit, versionLabel, generator } from '../content/.vitepress/site.mjs'
+import { accentColor, siteHead, resolveCredit, resolveBadges, versionLabel, generator } from '../content/.vitepress/site.mjs'
+import { MARKS, MARK_IDS } from '../content/.vitepress/marks.mjs'
 import settings from '../wiki.config.json' with { type: 'json' }
 import pkg from '../package.json' with { type: 'json' }
 
@@ -21,4 +22,32 @@ test('页脚署名附带当前版本号', () => {
   assert.equal(resolveCredit({ showCredit: false, footer: '署名' }), null)
   assert.equal(resolveCredit({ showCredit: true, footer: '' }), null)
   assert.equal(resolveCredit(null), null)
+})
+
+test('页脚徽章按配置解析，无配置时不产生徽章', () => {
+  assert.deepEqual(resolveBadges(null), [])
+  assert.deepEqual(resolveBadges({}), [])
+  assert.deepEqual(resolveBadges({ badges: '不是数组' }), [])
+  assert.deepEqual(resolveBadges({ badges: [] }), [])
+  const one = resolveBadges({ badges: [{ kind: 'hosted', name: 'X' }] })
+  assert.equal(one.length, 1)
+  assert.equal(one[0].name, 'X')
+})
+
+test('页脚徽章过滤掉缺 kind 的条目', () => {
+  const list = resolveBadges({ badges: [{ name: '无 kind' }, null, { kind: 'license', name: 'OK' }] })
+  assert.equal(list.length, 1)
+  assert.equal(list[0].kind, 'license')
+})
+
+test('徽章图标全部是内联 SVG，不引外部图片', () => {
+  assert.ok(MARK_IDS.length > 0)
+  for (const id of MARK_IDS) {
+    const svg = MARKS[id]
+    assert.ok(svg.startsWith('<svg'), id + ' 不是内联 SVG')
+    assert.ok(svg.endsWith('</svg>'), id + ' 不是内联 SVG')
+    assert.ok(!/<img/i.test(svg), id + ' 含 img 标签')
+    // 外链资源指实际会去取的东西（href/src 等），xmlns 命名空间声明不算
+    assert.ok(!/(?:href|src)\s*=\s*"https?:\/\//i.test(svg), id + ' 含外链资源')
+  }
 })

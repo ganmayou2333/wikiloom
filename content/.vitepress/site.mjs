@@ -30,3 +30,13 @@ export const siteTitle = (settings && settings.title) || ''
 
 // powered-by 署名的链接目标，可选；为空时署名只作纯文本。
 export const poweredByUrl = (settings && settings.poweredByUrl) || ''
+
+// 页脚徽章：站点可选的多种样式（Hosted by / 许可 / 站点标识）。
+// 每项形如 { kind, label, name, href, mark }，kind 取 hosted | license | mark。
+// 未配置或为空数组时不渲染任何徽章。
+export function resolveBadges(config) {
+  if (!config || !Array.isArray(config.badges)) return []
+  return config.badges.filter((b) => b && typeof b === 'object' && b.kind)
+}
+
+export const badges = resolveBadges(settings)
