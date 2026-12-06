@@ -9,6 +9,8 @@ const external = new Set()
 const routeModule = file => /\.paths\.(mjs|js|ts|mts)$/.test(file)
 // 动态路由模板：正文由 paths 模块在构建期注入，标题也由注入内容给出
 const routeTemplate = text => text.includes('<!--@content-->')
+// 检索索引：构建期由 scripts/build-search-index.mjs 生成，不是附件
+const generatedSearch = file => file.startsWith(path.join('content', 'public', 'search') + path.sep)
 function walk(dir) { return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e => e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(dir,e.name)) : [path.join(dir,e.name)]) }
 for (const file of walk('content')) {
   if (file.endsWith('.md')) {
@@ -31,6 +33,8 @@ for (const file of walk('content')) {
     }
   } else if (routeModule(file)) {
     // 构建期模块，不是附件
+  } else if (generatedSearch(file)) {
+    // 构建期生成的检索索引，不是附件
   } else if (file.startsWith(path.join('content','public') + path.sep)) {
     const ext=path.extname(file).toLowerCase()
     if (!settings.attachments.allowedExtensions.includes(ext)) errors.push(`${file}: 不允许的附件类型 ${ext}`)

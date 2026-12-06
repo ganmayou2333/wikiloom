@@ -17,6 +17,8 @@ const COPY_DIRS = ['content', 'scripts', 'tests', '.github', 'design-system']
 const COPY_DOCS = ['acceptance.md', 'troubleshooting.md']
 const COPY_FILES = ['wiki.config.json', '.markdownlint-cli2.jsonc', 'wrangler.jsonc', 'LICENSE', 'LICENSE-CONTENT', 'CHANGELOG.md']
 const SKIP = new Set(['node_modules', '.git', '.e2e', 'cache', 'dist', 'pages'])
+// 构建期生成的检索索引：新站点自己会重新生成，不跟着模板走
+const GENERATED = ['content/public/search']
 
 function fail(message) {
   console.error(`wikiloom: ${message}`)
@@ -28,13 +30,15 @@ function usage() {
   console.log('示例：npx wikiloom my-wiki ./my-wiki')
 }
 
-function copyDir(from, to) {
+function copyDir(from, to, relative = '') {
   fs.mkdirSync(to, { recursive: true })
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     if (SKIP.has(entry.name)) continue
     const src = path.join(from, entry.name)
     const dst = path.join(to, entry.name)
-    if (entry.isDirectory()) copyDir(src, dst)
+    const next = relative ? relative + '/' + entry.name : entry.name
+    if (GENERATED.includes(next)) continue
+    if (entry.isDirectory()) copyDir(src, dst, next)
     else fs.copyFileSync(src, dst)
   }
 }
@@ -49,10 +53,11 @@ function sitePackage(name) {
     description: '由织识（wikiloom）生成的 Wiki 站点',
     engines: pkg.engines,
     scripts: {
-      dev: 'vitepress dev content',
+      dev: pkg.scripts.dev,
       build: pkg.scripts.build,
-      preview: 'vitepress preview content',
+      preview: pkg.scripts.preview,
       check: pkg.scripts.check,
+      'search:build': pkg.scripts['search:build'],
       test: pkg.scripts.test,
       'verify:e2e': pkg.scripts['verify:e2e']
     },

@@ -44,6 +44,14 @@ npm run check
 - 项目站点的地址为 `https://<用户>.github.io/<仓库>/`，发布时会自动写入 `base`。
 - 检查 `content/.vitepress/config.mjs` 中的 `base` 是否被部署流程覆盖；本地预览时 `WIKI_BASE` 默认为根路径。
 
+## 搜索没有结果
+
+- 检索索引是构建期产物。站点里没有 `content/public/search/light.json`，说明索引没生成：运行 `npm run search:build` 重新生成；`npm run dev`、`npm run build`、`npm run check` 会自动生成。
+- 搜到的是旧内容：内容改过但没有重新构建时，索引仍是旧的，重新构建即可。
+- 某个词搜不到：该词必须真的出现在页面正文里。导航标题、页脚署名、分类页这些壳层文字不在索引范围内。
+- 搜索框不出现：搜索界面由 `content/.vitepress/theme/components/SearchBox.vue` 渲染；确认 `content/.vitepress/theme/index.js` 仍挂载了它。
+- 某个分类的正文加载失败：结果区会给出提示，已加载的部分照常可用；重新构建可排除临时故障。
+
 ## 外部链接告警
 
 外部链接只在不可访问时给出警告，不阻止构建。站点上线后若链接确实失效，应在内容中改为有效地址。

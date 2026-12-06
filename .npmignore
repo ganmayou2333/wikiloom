@@ -2,6 +2,7 @@
 node_modules/
 content/.vitepress/cache/
 content/.vitepress/dist/
+content/public/search/
 .e2e/
 .git/
 *.log
