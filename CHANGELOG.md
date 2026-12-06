@@ -4,13 +4,18 @@
 
 ## V0.1.2 - 2026-12-05
 
-补齐包元数据，并把源码公开到 GitHub。
+补齐包元数据，把源码公开到 GitHub，并改用受信任发布（OIDC）出包。
 
 ### 新增
 
 - `package.json` 补 `repository` / `homepage` / `bugs`：此前缺失，npm 包页面没有源码链接，用户无法从包页找到仓库。
 - 源码公开仓库：[ganmayou2333/wikiloom](https://github.com/ganmayou2333/wikiloom)（此前只有本地仓库与 npm 包，源码无公开出处）。
 - README 标注当前版本与源码仓库地址。
+- 新增 `.github/workflows/publish-npm.yml`：走 npm **受信任发布（Trusted Publishing / OIDC）**。仓库不再需要保存长期 npm token，CI 用 OIDC 身份换取短期发布凭证，发布时带 `--provenance` 可验证来源。触发方式：打 GitHub Release，或手动 `workflow_dispatch`（`dry-run` 输入只校验打包不发布）。
+
+### 变更
+
+- README 当前版本号从 V0.1.1 更正为 V0.1.2。
 
 ## V0.1.1 - 2026-12-05
 

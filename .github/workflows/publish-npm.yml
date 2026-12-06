@@ -1,0 +1,37 @@
+name: Publish to npm
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: '只打包校验，不真正发布'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  # 受信任发布（Trusted Publishing / OIDC）：npm 用 OIDC 令牌换取短期发布凭证，
+  # 仓库里不保存任何长期 npm token。
+  id-token: write
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          cache: npm
+      - run: npm ci
+      - name: Check package
+        run: npm run check
+      - name: Publish (dry run)
+        if: ${{ inputs.dry-run == true }}
+        run: npm publish --dry-run --provenance
+      - name: Publish
+        if: ${{ inputs.dry-run != true }}
+        run: npm publish --provenance --access public
