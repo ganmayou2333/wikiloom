@@ -1,10 +1,19 @@
 node_modules/
 .e2e/
+.handoff/
 content/.vitepress/cache/
 content/.vitepress/dist/
+content/public/search/
 .DS_Store
 Thumbs.db
 *.log
 .env
 .env.*
 !.env.example
+
+# 夜间流水线运行时注入的目录，不属于仓库内容
+.archon/
+.plugin-cache/
+.skills/
+.home/
+.mavis/

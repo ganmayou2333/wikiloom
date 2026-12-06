@@ -1,0 +1,11 @@
+# 统一行尾：文本文件以 LF 入库与检出。
+# 此前 18 个文件在本地是 CRLF、仓库是 LF，一旦提交会变成整文件改写的假 diff。
+* text=auto eol=lf
+
+# 二进制资源不参与行尾转换
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.gif -text
+*.webp -text
+*.pdf -text

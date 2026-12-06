@@ -2,6 +2,36 @@
 
 本项目采用语义化版本。`0.1.x` 是首个可运行版本系列：内容投稿、检查、审核合并与 Pages 发布链路已可端到端运行；同一系列内的修订以 `x` 位递增。
 
+## V0.1.7 - 2026-12-06
+
+把站内搜索换成自建的两级索引，中文正文终于搜得到了。
+
+### 修复
+
+- VitePress 内置的本地搜索按标点切词，一整段中文只落成一个长词条，检索又只做前缀匹配。于是「第一篇」「启用」「目录」「链接」「合并」这类写在正文中间的词一个都搜不到：实测 20 个查询里有 10 个返回 0 条。首页把「全文搜索」当作卖点，这条路走不通。现改为自建索引与检索（`scripts/search-index.mjs`）：中文按二元组切分，候选集再按整串包含判断。
+- 内置搜索的结果只给出段落标题，看不出命中在哪一段。新方案返回「页面 + 小节」，并给出命中位置周围的正文片段。
+- 检索索引改由构建期生成（`scripts/build-search-index.mjs`）：轻量索引（标题、摘要与所属分类，首屏即时反馈）与按类目切分的全文分片（命中不足时按片懒加载）。体积超预算即构建失败，与六禁同等级。
+
+### 新增
+
+- 检索界面 `content/.vitepress/theme/components/SearchBox.vue`：combobox 契约（`role=combobox`、`aria-controls`、结果计数 `aria-live=polite`）、`↑/↓` 选择、`Enter` 打开、`Esc` 关闭、`Ctrl/Cmd+K` 唤起；移动端输入框高度 44px，焦点环 2px 实线，图标用内联 SVG。
+- 检索参数集中在 `wiki.config.json` 的 `search` 段：`buttonText`、`placeholder`、`maxResults`。
+- 分片清单与体积写入 `content/public/search/report.json`，数字全部实测，不手写。
+- 快速上手指南 `content/guide/quick-start.md`：从 `npx wikiloom` 生成站点骨架、本地预览、发布到 GitHub Pages 三步走，并列出生成物各目录的作用与上线前的检查命令。已登记到顶部导航与侧边栏「开始探索」首位。
+- 新增回归测试 `tests/quick-start.test.mjs`：断言指南提到的 npm 命令在 `package.json` 里真实存在、Node 版本要求与 `engines` 一致、站内链接指向存在的页面，以及侧边栏同级条目不共用排序值。
+
+### 验收
+
+- 实测对比：同一份内容、同一组 20 个查询，旧方案共命中 23 条，新方案 91 条；旧方案返回 0 条的 10 个查询（「第一篇」「启用」「目录」「链接」「附件」「合并」「页面」「内容」「标记」「首页」）现在都有结果。
+- 浏览器实测（Chromium，1280 与 390 两个宽度）：搜索按钮、弹层、键盘选择与跳转、`Esc` 关闭、44px 移动端输入框均正常，无控制台错误；截图见 `docs/screenshots/search-desktop.png` 与 `search-mobile.png`。
+- `npm run check` 通过：内容检查、检索索引生成、markdownlint（0 issues）与站点构建全部通过，构建期站内死链为 0。
+- `npm test` 通过：131 项测试，其中新增 28 项检索相关测试与 8 项快速上手指南测试。
+
+### 说明
+
+- 检索索引是构建期产物，不进版本库；`npm run dev`、`npm run build`、`npm run check` 都会先生成。
+- 检索实现与 VitePress 内置搜索解耦：换用别的检索方案只需改 `content/.vitepress/theme/components/SearchBox.vue`。
+
 ## V0.1.6 - 2026-12-06
 
 修掉 npm 包页上的版本号漂移。
