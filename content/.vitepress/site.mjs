@@ -23,3 +23,10 @@ export const credit = resolveCredit(settings)
 
 // 页脚左侧的站点版权信息，可选；未配置时页脚只显示右侧署名。
 export const copyright = (settings && settings.copyright) || ''
+
+// 导航栏标识用站点自己的标题，不用框架名 —— 每个生成的站点都显示同一个名字
+// 会让使用者以为这是框架的官方站点。
+export const siteTitle = (settings && settings.title) || ''
+
+// powered-by 署名的链接目标，可选；为空时署名只作纯文本。
+export const poweredByUrl = (settings && settings.poweredByUrl) || ''

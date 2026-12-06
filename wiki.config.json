@@ -5,7 +5,8 @@
   "logo": "",
   "accentColor": "#236b61",
   "footer": "Powered by 织识 Wikiloom",
-  "copyright": "本站内容由社区共同维护 · 内容以 CC BY-SA 4.0 释出，代码与编排以 AGPL-3.0 释出",
+  "copyright": "本站内容由社区共同维护 · 内容以 CC BY 4.0 释出，代码与编排以 Apache-2.0 释出",
+  "poweredByUrl": "https://github.com/ganmayou2333/wikiloom",
   "showCredit": true,
   "navigation": {
     "guide": {

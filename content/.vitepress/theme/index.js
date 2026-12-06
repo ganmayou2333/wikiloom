@@ -1,6 +1,6 @@
 import DefaultTheme from 'vitepress/theme'
 import {h} from 'vue'
-import {accentColor, credit, copyright} from '../site.mjs'
+import {accentColor, credit, copyright, poweredByUrl, siteTitle} from '../site.mjs'
 import './style.css'
 
 // 站点标识：内联 SVG，不引入图片文件与外链资源。
@@ -21,18 +21,16 @@ export default {
   // 页脚：左侧站点自己的版权信息，右侧一行小字的 powered-by 署名
   // （与 MediaWiki 页脚「Powered by MediaWiki」同一形态）。
   Layout: () => h(DefaultTheme.Layout, null, {
-    'nav-bar-content-before': () => h('span', {class: 'site-mark'}, [logo(), '织识 Wikiloom']),
+    'nav-bar-content-before': () => siteTitle ? h('span', {class: 'site-mark'}, [logo(), siteTitle]) : null,
     'layout-bottom': () => h('footer', {class: 'wiki-credit'}, [
       copyright ? h('div', {class: 'wiki-credit-info'}, [
         h('p', {class: 'wiki-credit-copyright'}, copyright),
       ]) : null,
       credit ? h('p', {class: 'wiki-credit-powered'}, [
         logo(),
-        h('span', null, [
-          '本站内容由 ',
-          h('a', {class: 'wiki-credit-link', href: 'https://github.com/ganmayou2333/wikiloom'}, '织识 Wikiloom'),
-          ' 驱动',
-        ]),
+        poweredByUrl
+          ? h('a', {class: 'wiki-credit-link', href: poweredByUrl}, credit)
+          : h('span', null, credit),
       ]) : null,
     ]),
   }),
