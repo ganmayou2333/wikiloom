@@ -39,3 +39,126 @@
 
 /* 页面底部的分类栏 */
 .wiki-category-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--vp-c-divider); color: var(--vp-c-text-2); font-size: 13px; }
+
+/* 打印版式（MASTER.md §8）：打印 = 纯文档。
+ * VitePress 1.6.4 的默认主题没有 @media print 规则，直接打印会把顶栏、
+ * 侧边栏与搜索框一起印出来。这里按基线补齐：隐藏壳层交互，保留正文结构，
+ * 目录展开为页首的静态列表，表格去粘性表头，深色底块改浅底加细边框。
+ */
+@media print {
+  /* 深色模式在打印时统一转浅色：覆盖主题变量，代码块与提示块的深色底随之变浅 */
+  html,
+  html.dark {
+    color-scheme: light;
+    --vp-c-bg: #ffffff;
+    --vp-c-bg-soft: #f6f8fa;
+    --vp-c-bg-alt: #eef1f5;
+    --vp-c-text-1: #0e1319;
+    --vp-c-text-2: #3a4453;
+    --vp-c-text-3: #55606f;
+    --vp-c-divider: #d0d7de;
+    --vp-c-brand-1: #0a6e8c;
+    --vp-c-brand-2: #0a6e8c;
+    --vp-c-brand-3: #0a6e8c;
+  }
+
+  /* 隐藏：顶栏、侧边栏、搜索区、结果区、主题切换与交互按钮 */
+  .VPNavBar,
+  .VPSidebar,
+  .VPNavBarSearch,
+  .VPNavBarAppearance,
+  .VPNavBarHamburger,
+  .VPLocalSearchBox,
+  .DocSearch-Button,
+  .DocSearch-Modal,
+  .VPDocFooter,
+  .VPFooter,
+  .edit-link-button,
+  .VPLink,
+  .VPBackdrop {
+    display: none !important;
+  }
+
+  /* 目录：屏幕上的浮动目录在打印时展开为页首的静态列表 */
+  .VPDoc .aside-content,
+  .VPDocAside,
+  .VPDocAsideOutline,
+  .VPDocAsideOutline .content {
+    display: block !important;
+    position: static !important;
+    float: none !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .VPDocAsideOutline .outline-title { display: block !important; }
+  .VPDocAsideOutline ul {
+    list-style: none !important;
+    padding-left: 0 !important;
+    margin: 4px 0 0 !important;
+  }
+  .VPDocAsideOutline li { margin: 2px 0 !important; }
+  .VPDocAsideOutline li a {
+    color: var(--vp-c-text-2) !important;
+    text-decoration: none !important;
+  }
+  .VPDocAsideOutline .outline-link.sub { padding-left: 1.4em !important; }
+
+  /* 正文铺开：去掉浮动与固定定位，占满纸张可用宽度 */
+  .VPDoc,
+  .VPDoc .container,
+  .VPDoc .content,
+  .VPDoc .content-container {
+    display: block !important;
+    position: static !important;
+    float: none !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .vp-doc { max-width: none !important; padding: 0 !important; }
+
+  /* 表格：去掉粘性表头，保留实线边框 */
+  .vp-doc table { display: table !important; width: 100% !important; }
+  .vp-doc th,
+  .vp-doc td {
+    position: static !important;
+    border: 1px solid #9aa4b2 !important;
+  }
+  .vp-doc thead th { background: #f6f8fa !important; }
+
+  /* 提示块与代码块：浅底 + 细边框（代码着色在浅底上看不清，统一为深色墨） */
+  .vp-doc blockquote {
+    background: #f6f8fa !important;
+    border-left: 2px solid #9aa4b2 !important;
+  }
+  .vp-doc div[class*='language-'] {
+    background: #f6f8fa !important;
+    border: 1px solid #d0d7de !important;
+  }
+  .vp-doc div[class*='language-'] code,
+  .vp-doc div[class*='language-'] span { color: #0e1319 !important; }
+  .vp-doc pre { background: transparent !important; }
+
+  /* 分页控制：标题不与正文分页断开，代码与表格尽量整块打印 */
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+  pre,
+  table,
+  blockquote,
+  .vp-doc img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .vp-doc img { max-width: 100% !important; }
+}
