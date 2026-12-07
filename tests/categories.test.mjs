@@ -154,7 +154,7 @@ test('分类页正文只有一个一级标题，条目数与条目一致', () =>
   assert.match(body, /\[返回全部分类\]\(\/category\/index\)/)
 })
 
-test('全部分类索引页列出全部分类与各自条目数', () => {
+test('全部分类索引页输出 bento 矩阵，每格含类名与条目数', () => {
   const categories = [
     { name: '入门', label: '入门', slug: '入门', href: '/category/入门', pages: [{ title: '甲', url: '/a', summary: '' }] },
     { name: '另一', label: '另一', slug: '另一', href: '/category/另一', pages: [] },
@@ -163,8 +163,12 @@ test('全部分类索引页列出全部分类与各自条目数', () => {
   assert.equal(body.match(/^# /gm).length, 1)
   assert.match(body, /^# 全部分类$/m)
   assert.match(body, /共 2 个分类/)
-  assert.match(body, /^- \[入门\]\(\/category\/入门\) —— 1 个页面$/m)
-  assert.match(body, /^- \[另一\]\(\/category\/另一\) —— 0 个页面$/m)
+  assert.match(body, /<div class="wiki-catmatrix">/)
+  assert.match(body, /<a class="wiki-catmatrix-cell[^"]*" href="\/category\/入门">/)
+  assert.match(body, /<span class="wiki-catmatrix-name">入门<\/span>/)
+  assert.match(body, /<span class="wiki-catmatrix-count">1<\/span>/)
+  assert.match(body, /<span class="wiki-catmatrix-name">另一<\/span>/)
+  assert.match(body, /<span class="wiki-catmatrix-count">0<\/span>/)
 })
 
 test('没有分类时索引页给出提示而不是空白', () => {
