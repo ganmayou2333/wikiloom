@@ -22,6 +22,8 @@
 - 打印版式：补上设计基线 §8 一直缺的一块。VitePress 1.6.4 的默认主题没有任何 `@media print` 规则，直接打印会把顶栏、侧边栏与搜索框一起印出来。现按基线补齐：隐藏壳层交互，页内目录展开为页首的静态列表，表格去掉粘性表头并保留实线边框，深色底块改浅底加细边框，页脚署名保留。
 - 新增回归测试 `tests/print.test.mjs`：断言打印规则存在、壳层交互被隐藏而署名保留、目录脱离浮动定位、表头不吸顶、深色底块转浅底，且打印规则不引用外部资源。
 - 分类矩阵 bento 视图：补上设计基线 §4.4 一直缺的一块。「全部分类」索引页此前还是平铺列表，现改为 bento 式栅格——主类（条目最多的分类，并列按 slug 序）占大格、其余均分，每格显示类名与条目数，悬停描边转高光色并仅用 `transform` 上移 2px；条目数用等宽数字，窄屏降级为单列。新增 `tests/category-matrix.test.mjs` 锁住主格判定规则、类名转义、矩阵形状与六禁。
+- 首页图标合规：设计基线 §9.2 要求「无 emoji 当图标」，而首页三个 feature 此前用的是 📖 ✍️ 🌱。现改为图标目录（`content/public/assets/`）里的三个纯线条 SVG，描边用中性墨色 `#3A4453`，不写死品牌色，换 `accentColor` 后仍然搭。新增 `tests/home-icons.test.mjs`：断言内容目录里不再有 emoji 字符、首页三个 feature 都用对象形式的 icon、这些 SVG 不含 `<text>` 也不引外部资源。
+- 页面工具入口：每个文档页底部新增「查看此页历史」与「新建同类页面」两个入口。地址拼接放在纯函数 `scripts/page-tools.mjs` 里单测，组件只负责渲染；没有仓库信息时整个区块不渲染。图标用内联 SVG。**不做内容预填**——GitHub 新建文件页的 `?value=` 参数没法在构建环境实测，不依赖未验证的参数。新增 `tests/page-tools.test.mjs`。
 
 ### 验收
 
@@ -29,8 +31,9 @@
 - 浏览器实测（Chromium，1280 与 390 两个宽度）：搜索按钮、弹层、键盘选择与跳转、`Esc` 关闭、44px 移动端输入框均正常，无控制台错误；截图见 `docs/screenshots/search-desktop.png` 与 `search-mobile.png`。
 - 打印版式实测（Chromium `emulateMedia({ media: 'print' })`）：顶栏、侧边栏、搜索区与主题切换隐藏，目录展开为页首静态列表（10 条），表格去粘性表头并保留实线边框，代码块与提示块改浅底加细边框，页脚署名保留；截图见 `docs/screenshots/print-doc.png`。
 - 分类矩阵实测（Chromium，1280 与 390 两个宽度）：主格 `grid-column: span 2`、`grid-row: span 2`，格子切角描边，条目数为等宽数字，悬停描边由 `rgb(226,226,227)` 转品牌色 `rgb(35,107,97)` 且仅上移 2px，窄屏降为单列；截图见 `docs/screenshots/category-matrix.png`。
+- 首页图标与页面工具实测（Chromium）：三个 feature 图标均为 24×24 的 `<img>`（`alt=""`），页面文本里不含任何 emoji；文档页底部两个入口的地址分别为该页的提交历史地址与新建文件地址，未配 `GITHUB_REPOSITORY` 的本地构建下不渲染；截图见 `docs/screenshots/home-icons.png` 与 `page-tools.png`。
 - `npm run check` 通过：内容检查、检索索引生成、markdownlint（0 issues）与站点构建全部通过，构建期站内死链为 0。
-- `npm test` 通过：145 项测试，其中新增 28 项检索相关测试、8 项快速上手指南测试、6 项打印版式测试与 8 项分类矩阵测试。
+- `npm test` 通过：156 项测试，其中新增 28 项检索相关测试、8 项快速上手指南测试、6 项打印版式测试、8 项分类矩阵测试、3 项首页图标测试与 8 项页面工具测试。
 
 ### 说明
 
