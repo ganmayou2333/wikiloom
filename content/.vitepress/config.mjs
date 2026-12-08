@@ -38,6 +38,8 @@ export default defineConfig({
     // 不启用 VitePress 内置的本地搜索：它按标点切词，中文正文中间的词搜不到。
     // 检索由主题里的 SearchBox 负责，索引由 scripts/build-search-index.mjs 生成。
     editLink: repo ? {pattern:`https://github.com/${repo}/edit/${process.env.WIKI_BRANCH || 'main'}/content/:path`,text:'在 GitHub 上编辑此页'} : undefined,
+    // 页面工具入口（查看历史 / 新建同类页面）：与 editLink 同一套仓库与分支口径
+    pageTools: repo ? { repo, branch: process.env.WIKI_BRANCH || 'main' } : null,
     lastUpdated: {text:'最近更新'},
     docFooter:{prev:'上一篇',next:'下一篇'}, returnToTopLabel:'返回顶部', sidebarMenuLabel:'目录', darkModeSwitchLabel:'深色模式'
   }
