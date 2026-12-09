@@ -60,6 +60,7 @@
     "content/public",
     "content/.vitepress/config.mjs",
     "content/.vitepress/markdown.mjs",
+    "content/.vitepress/marks.mjs",
     "content/.vitepress/site.mjs",
     "content/.vitepress/version.mjs",
     "content/.vitepress/theme",
