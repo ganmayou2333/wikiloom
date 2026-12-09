@@ -127,7 +127,7 @@ fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(sitePackage(n
 fs.writeFileSync(path.join(target, '.gitignore'), SITE_GITIGNORE, 'utf8')
 fs.writeFileSync(
   path.join(target, 'README.md'),
-  `# ${name}\n\n由 [织识（wikiloom）](https://www.npmjs.com/package/wikiloom) v${pkg.version} 生成。\n\n## 本地开发\n\n\`\`\`sh\nnpm install\nnpm run dev\n\`\`\`\n\n## 部署\n\n1. 在仓库 Settings → Pages → Build and deployment → Source 选择 GitHub Actions。
+  `# ${name}\n\n由 [织识（wikiloom）](https://www.npmjs.com/package/wikiloom) v${pkg.version} 生成。\n\n当前版本：**V${pkg.version}**\n\n## 本地开发\n\n\`\`\`sh\nnpm install\nnpm run dev\n\`\`\`\n\n## 部署\n\n1. 在仓库 Settings → Pages → Build and deployment → Source 选择 GitHub Actions。
 2. 提交到默认分支，Actions 会自动构建并发布。
 3. 在 wiki.config.json 里配置站点名称、简介与审核模式。\n`,
   'utf8'
