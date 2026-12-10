@@ -54,6 +54,20 @@ test('生成的站点配置与包名使用站点名', () => {
   }
 });
 
+test('生成的站点 README 带当前版本标注，站点里跑 npm run check 才不会抛错', () => {
+  const site = scaffold('marked-site');
+  try {
+    const readme = readFileSync(path.join(site, 'README.md'), 'utf8');
+    const pkg = JSON.parse(readFileSync(path.join(site, 'package.json'), 'utf8'));
+    // 与 scripts/sync-version.mjs 的匹配式保持一致
+    assert.match(readme, /当前版本：\*\*V\d+\.\d+\.\d+\*\*/, 'README 应带当前版本标注');
+    assert.ok(readme.includes('当前版本：**V' + pkg.version + '**'),
+      '标注的版本应与站点 package.json 一致');
+  } finally {
+    rmSync(path.dirname(site), { recursive: true, force: true });
+  }
+});
+
 test('生成的站点带站点自身可用的文档，但不带模板仓库的验收记录与截图', () => {
   const site = scaffold('docs-site');
   try {

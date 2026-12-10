@@ -44,6 +44,30 @@ npm run check
 - 项目站点的地址为 `https://<用户>.github.io/<仓库>/`，发布时会自动写入 `base`。
 - 检查 `content/.vitepress/config.mjs` 中的 `base` 是否被部署流程覆盖；本地预览时 `WIKI_BASE` 默认为根路径。
 
+## 搜索没有结果
+
+- 检索索引是构建期产物。站点里没有 `content/public/search/light.json`，说明索引没生成：运行 `npm run search:build` 重新生成；`npm run dev`、`npm run build`、`npm run check` 会自动生成。
+- 搜到的是旧内容：内容改过但没有重新构建时，索引仍是旧的，重新构建即可。
+- 某个词搜不到：该词必须真的出现在页面正文里。导航标题、页脚署名、分类页这些壳层文字不在索引范围内。
+- 搜索框不出现：搜索界面由 `content/.vitepress/theme/components/SearchBox.vue` 渲染；确认 `content/.vitepress/theme/index.js` 仍挂载了它。
+- 某个分类的正文加载失败：结果区会给出提示，已加载的部分照常可用；重新构建可排除临时故障。
+
+## 发出去的包装不上，或用户建不起站
+
+发布的是 npm 包，用户拿到的是包里的文件，不是仓库工作副本。仓库里的测试全绿，也验不到 npm 包的文件白名单。
+
+- **发版前跑一次分发链路自检**：
+
+  ```bash
+  npm run verify:pack
+  ```
+
+  它会打包、用包里的 `bin/wikiloom.mjs` 生成一个临时站点、装依赖、跑构建，并校验产物里的关键文件（首页、快速上手页、分类索引页、检索索引）。任何一步失败都以非零退出——**别发这个包**。
+
+- **npm 包漏发文件**：包内容由 `package.json` 的 `files` 白名单决定。0.1.6 漏发了 `content/.vitepress/marks.mjs`，而主题代码 import 它，结果用户 `npx wikiloom` 出来的站点构建报 `Cannot find module '../marks.mjs'`。`tests/package-files.test.mjs` 会用 `npm pack --dry-run` 的**实际清单**核对：包内被 import 的每个相对模块都必须在包里。新增主题模块后，记得同步 `files` 白名单。
+
+- **改了 `files` 白名单要复核**：`npm pack --dry-run` 会打出真实清单；`npm view <包名> versions` 与 `npm view <包名>@<版本> dist.tarball` 可以对照线上已发布的包。
+
 ## 外部链接告警
 
 外部链接只在不可访问时给出警告，不阻止构建。站点上线后若链接确实失效，应在内容中改为有效地址。

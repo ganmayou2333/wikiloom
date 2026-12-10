@@ -49,6 +49,7 @@ test('自有源码不含六禁字面量（注释纪律：正则不剥注释）',
   const files = [
     'content/.vitepress/theme/style.css',
     'content/.vitepress/theme/index.js',
+    'content/.vitepress/theme/components/SearchBox.vue',
     'content/.vitepress/marks.mjs',
     'content/.vitepress/site.mjs',
   ]

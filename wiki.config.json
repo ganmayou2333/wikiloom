@@ -33,14 +33,23 @@
       "title": "开始探索",
       "order": 1
     },
+    "guide/quick-start": {
+      "title": "快速上手",
+      "order": 1
+    },
     "guide/first-page": {
       "title": "创建第一篇页面",
-      "order": 1
+      "order": 2
     },
     "guide/demo": {
       "title": "示例页面",
-      "order": 2
+      "order": 3
     }
+  },
+  "search": {
+    "buttonText": "搜索",
+    "placeholder": "搜索知识库",
+    "maxResults": 20
   },
   "attachments": {
     "allowedExtensions": [
@@ -67,6 +76,10 @@
     {
       "text": "首页",
       "link": "/"
+    },
+    {
+      "text": "快速上手",
+      "link": "/guide/quick-start"
     },
     {
       "text": "投稿指南",

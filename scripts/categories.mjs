@@ -170,18 +170,43 @@ export function renderCategoryPage(category) {
   return lines.join('\n')
 }
 
-// 全部分类索引页正文
+// 全部分类索引页正文：bento 式分类矩阵（MASTER.md §4.4）。
+// 主类 = 条目最多的分类，占大格；并列时按 slug 序取第一个。规则固定，数字全部实测。
+// 原始 HTML 块内不再解析 Markdown，所以链接要写完整，且块内不能有空行。
 export function renderCategoryIndex(categories) {
   const lines = ['# 全部分类', '']
   if (!categories.length) {
     lines.push('还没有任何分类。在页面里写下 `[[分类:名称]]` 就能让页面归入分类。')
-  } else {
-    lines.push('共 ' + categories.length + ' 个分类。')
     lines.push('')
-    for (const category of categories) {
-      lines.push('- [' + category.label + '](' + category.href + ') —— ' + category.pages.length + ' 个页面')
-    }
+    return lines.join('\n')
   }
+  lines.push('共 ' + categories.length + ' 个分类。')
+  lines.push('')
+  const ranked = [...categories].sort(
+    (a, b) => b.pages.length - a.pages.length || String(a.slug).localeCompare(String(b.slug), 'zh-CN')
+  )
+  const majorSlug = ranked.length ? ranked[0].slug : ''
+  lines.push('<div class="wiki-catmatrix">')
+  for (const category of categories) {
+    const major = category.slug === majorSlug
+    lines.push(
+      '<a class="wiki-catmatrix-cell' + (major ? ' is-major' : '') + '" href="' + category.href + '">' +
+        '<span class="wiki-catmatrix-name">' + escapeHtml(category.label) + '</span>' +
+        '<span class="wiki-catmatrix-count">' + category.pages.length + '</span>' +
+        '<span class="wiki-catmatrix-unit">个页面</span>' +
+      '</a>'
+    )
+  }
+  lines.push('</div>')
   lines.push('')
   return lines.join('\n')
+}
+
+// 分类名来自内容，落到 HTML 前先转义
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }

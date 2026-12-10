@@ -11,7 +11,7 @@ npx wikiloom my-wiki
 cd my-wiki && npm install && npm run dev
 ```
 
-当前版本：**V0.1.6**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**V0.2.0**，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 源码仓库：<https://github.com/ganmayou2333/wikiloom>
 
@@ -29,6 +29,29 @@ cd my-wiki && npm install && npm run dev
 `wiki.config.json` 控制名称、描述、Logo、主题颜色、页脚、导航、附件和审核策略。`accentColor` 同时决定品牌色的三档明暗和浏览器标签页主题色，改一处即可。顶部链接在 `nav` 中配置；如果删除投稿指南或示例页面，也要更新首页和其他引用。`lang` 设置 HTML 语言。`navigation` 的键是相对于 `content/`、不带 `.md` 后缀的路径；未指定页面自动加入导航。Logo 使用 `content/public/` 下的站点绝对路径，例如 `/logo.svg`（子路径部署请测试）。首页 hero 内容在 `content/index.md` 中。
 
 页面放在 `content/` 下，以 `# 标题` 开始。页面可以用 `[[分类:名称]]` 内联标记或 frontmatter 的 `categories` 声明所属分类，构建期会为每个分类生成分类页，并生成「全部分类」索引页（`/category/index`）。图片和附件放在 `content/public/`（建议使用 `content/public/assets/`），从 Markdown 使用 `/assets/文件名` 引用。附件类型和大小由 `attachments` 设置；`content/public/` 及其任意子目录都可以放附件，内容检查与自动合并策略使用同一套路径约定。不要把敏感信息放入公开仓库。
+
+## 站内搜索
+
+站点自带全文检索：点顶栏的「搜索」按钮，或按 `Ctrl/Cmd+K` 唤起。
+
+检索走的是自建的两级索引，不是框架内置的那一套：
+
+- **轻量索引**：每个页面的标题、摘要与所属分类，打开搜索即可即时过滤，不用等网络。
+- **全文分片**：正文按类目切分，命中不足时按片加载，每到一片就重算一次，结果区实时显示「已检索 N / M 类目」。
+
+中文按二元组切分，候选结果再按整串包含判断，因此写在正文中间的词（例如「第一篇」「启用」）也能搜到。命中结果给出「页面 + 小节」和命中位置周围的正文片段，回车直接跳到那一小节。
+
+检索索引由构建期生成（`scripts/build-search-index.mjs`），产物在 `content/public/search/` 下，不进版本库；`npm run dev`、`npm run build`、`npm run check` 都会先生成。体积有硬预算：轻量索引 ≤ 2.5MB、单片 ≤ 1MB、总量 ≤ 40MB，超出即构建失败。
+
+检索参数在 `wiki.config.json` 的 `search` 段：
+
+```json
+"search": {
+  "buttonText": "搜索",
+  "placeholder": "搜索知识库",
+  "maxResults": 20
+}
+```
 
 ## 审核模式
 
